@@ -19,48 +19,53 @@ const ICONS = {
   profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
 };
 
+// Цены переведены в более "реальный" масштаб (x2.5 от исходных).
+// rarity (шансы выпадения) НЕ менялись — соотношение вероятностей то же самое,
+// поэтому мат.ожидание/эдж заведения относительно цены кейса остались как были.
 const ITEMS = [
-  {id:'item_01', name:'Плюшевый мишка', price:6, rarity:60},
-  {id:'item_02', name:'Сердце', price:9, rarity:50},
-  {id:'item_03', name:'Кофе', price:12, rarity:40},
-  {id:'item_04', name:'Носки', price:15, rarity:34},
-  {id:'item_05', name:'Снежный шар', price:20, rarity:26},
-  {id:'item_06', name:'Ракета', price:28, rarity:20},
-  {id:'item_07', name:'Кубок', price:40, rarity:14},
-  {id:'item_08', name:'Кольцо', price:55, rarity:9},
-  {id:'item_09', name:'Алмаз', price:80, rarity:6},
-  {id:'item_10', name:'Корона', price:120, rarity:3},
-  {id:'item_11', name:'Дракон', price:200, rarity:1.4},
-  {id:'item_12', name:'Легенда', price:350, rarity:0.6}
+  {id:'item_01', name:'Плюшевый мишка', price:15, rarity:60},
+  {id:'item_02', name:'Сердце', price:22, rarity:50},
+  {id:'item_03', name:'Кофе', price:30, rarity:40},
+  {id:'item_04', name:'Носки', price:38, rarity:34},
+  {id:'item_05', name:'Снежный шар', price:50, rarity:26},
+  {id:'item_06', name:'Ракета', price:70, rarity:20},
+  {id:'item_07', name:'Кубок', price:100, rarity:14},
+  {id:'item_08', name:'Кольцо', price:138, rarity:9},
+  {id:'item_09', name:'Алмаз', price:200, rarity:6},
+  {id:'item_10', name:'Корона', price:300, rarity:3},
+  {id:'item_11', name:'Дракон', price:500, rarity:1.4},
+  {id:'item_12', name:'Легенда', price:875, rarity:0.6}
 ];
 
 const CASES = [
-  {id:'ton_gram_capsule', name:'TON GRAM Capsule', price:5, badge:'Лимит', badgeType:'limit', progress:{cur:69469,max:75000}, isNew:false, pool:['item_01','item_02','item_03','item_06','item_09','item_11']},
-  {id:'rgb_capsule_case', name:'RGB Capsule Case', price:8, badge:'Новый', badgeType:'new', isNew:true, pool:['item_01','item_02','item_04','item_05','item_08','item_12']},
+  {id:'ton_gram_capsule', name:'TON GRAM Capsule', price:13, badge:'Лимит', badgeType:'limit', progress:{cur:69469,max:75000}, isNew:false, pool:['item_01','item_02','item_03','item_06','item_09','item_11']},
+  {id:'rgb_capsule_case', name:'RGB Capsule Case', price:20, badge:'Новый', badgeType:'new', isNew:true, pool:['item_01','item_02','item_04','item_05','item_08','item_12']},
   {id:'promo_case', name:'Promo Case', price:0, isNew:false, pool:['item_01','item_02','item_03']},
-  {id:'star_case', name:'Star Case', price:1, isNew:false, pool:['item_01','item_02','item_04','item_07']},
-  {id:'lite_case', name:'Lite Case', price:3, isNew:false, pool:['item_01','item_03','item_05']},
-  {id:'regular_case', name:'Regular Case', price:12, isNew:false, pool:['item_02','item_04','item_06','item_08','item_10']},
-  {id:'farm_case', name:'Farm Case', price:15, isNew:false, pool:['item_03','item_05','item_07','item_09']},
-  {id:'flex_case', name:'Flex Case', price:25, isNew:false, pool:['item_04','item_06','item_08','item_10','item_11']},
-  {id:'vision_case', name:'Vision Case', price:35, isNew:false, pool:['item_05','item_07','item_09','item_11']},
-  {id:'fresh_case', name:'Fresh Case', price:45, isNew:false, pool:['item_06','item_08','item_10','item_12']},
-  {id:'easy_case', name:'Easy Case', price:60, isNew:false, pool:['item_07','item_09','item_11','item_12']},
-  {id:'gold_case', name:'Gold Case', price:90, isNew:false, pool:['item_08','item_10','item_11','item_12']}
+  {id:'star_case', name:'Star Case', price:3, isNew:false, pool:['item_01','item_02','item_04','item_07']},
+  {id:'lite_case', name:'Lite Case', price:8, isNew:false, pool:['item_01','item_03','item_05']},
+  {id:'regular_case', name:'Regular Case', price:30, isNew:false, pool:['item_02','item_04','item_06','item_08','item_10']},
+  {id:'farm_case', name:'Farm Case', price:38, isNew:false, pool:['item_03','item_05','item_07','item_09']},
+  {id:'flex_case', name:'Flex Case', price:63, isNew:false, pool:['item_04','item_06','item_08','item_10','item_11']},
+  {id:'vision_case', name:'Vision Case', price:88, isNew:false, pool:['item_05','item_07','item_09','item_11']},
+  {id:'fresh_case', name:'Fresh Case', price:113, isNew:false, pool:['item_06','item_08','item_10','item_12']},
+  {id:'easy_case', name:'Easy Case', price:150, isNew:false, pool:['item_07','item_09','item_11','item_12']},
+  {id:'gold_case', name:'Gold Case', price:225, isNew:false, pool:['item_08','item_10','item_11','item_12']}
 ];
 
 const SORTS = ['Лимитированные','Сначала дешёвые','Сначала дорогие','Новинки'];
 
 const DEFAULT_STATE = {
-  stars: 13,
-  earned: 22,
+  stars: 33,
+  earned: 55,
   tickets: 0,
   rank: 564798,
   tab: 'home',
   sort: 0,
   inventory: [],
   history: [],
-  tasks: {}
+  tasks: {},        // {taskId: true} — задание засчитано и награда выдана
+  caseOpens: 0,      // сколько кейсов открыто всего — для задания "Открыть 3 кейса"
+  dailyClaimedAt: 0  // timestamp последнего получения ежедневной награды
 };
 
 let state = load();
@@ -140,7 +145,7 @@ function caseCard(c){
     const p = Math.round(c.progress.cur/c.progress.max*100);
     head += '<div class="progress"><div class="progressfill" style="width:'+p+'%"></div><div class="progresstext">'+c.progress.cur+' / '+c.progress.max+'</div></div>';
   }
-  return '<div class="case" onclick="openCase(\''+c.id+'\')">'+head
+  return '<div class="case" onclick="openCaseDetail(\''+c.id+'\')">'+head
     + '<div class="caseimg">'+img('assets/cases/'+c.id+'.png','',c.name)+'</div>'
     + '<div class="price">'+STAR+c.price+'</div></div>';
 }
@@ -150,34 +155,124 @@ function viewHome(){
     + '<div class="grid">'+sortedCases().map(caseCard).join('')+'</div>';
 }
 
+// API_BASE — адрес бэкенда, который умеет проверять подписку через Bot API
+// (см. server.py). Пока не задеплоено — оставь пустым, кнопка проверки
+// скажет "сервис недоступен" вместо того чтобы засчитывать подписку вслепую.
+const API_BASE = ''; // например 'https://api.твойдомен.ру'
+const CHANNEL_USERNAME = 'telegram'; // без @, тот же канал что в bot.py/index.html
+const BOT_USERNAME = 'EasyGiftBot'; // ЗАМЕНИ на реальный @username своего бота
+
 const TASKS = [
-  {id:'sub', ico:'📢', name:'Подписаться на канал', reward:2, url:'https://t.me/telegram'},
-  {id:'invite', ico:'👥', name:'Пригласить друга', reward:5},
-  {id:'open3', ico:'🎁', name:'Открыть 3 кейса', reward:3},
-  {id:'crash', ico:'🚀', name:'Сыграть в Краш', reward:2},
-  {id:'daily', ico:'🗓', name:'Ежедневный вход', reward:1}
+  {id:'sub', ico:'📢', name:'Подписаться на канал', reward:5, url:'https://t.me/'+CHANNEL_USERNAME, kind:'server'},
+  {id:'invite', ico:'👥', name:'Пригласить друга', reward:13, kind:'server'},
+  {id:'open3', ico:'🎁', name:'Открыть 3 кейса', reward:8, kind:'auto'},
+  {id:'crash', ico:'🚀', name:'Сыграть в Краш', reward:5, kind:'auto'},
+  {id:'daily', ico:'🗓', name:'Ежедневный вход', reward:3, kind:'daily'}
 ];
+
+function isDailyAvailable(){
+  const last = new Date(state.dailyClaimedAt);
+  const now = new Date();
+  return state.dailyClaimedAt === 0 || last.toDateString() !== now.toDateString();
+}
+
+function taskStatus(t){
+  if (t.kind === 'daily') return isDailyAvailable() ? 'available' : 'done';
+  if (t.kind === 'auto'){
+    if (state.tasks[t.id]) return 'done';
+    return 'locked'; // выполняется автоматически самим действием, кнопки для клика нет
+  }
+  // server: подписка / реферал — нужна серверная проверка
+  if (state.tasks[t.id]) return 'done';
+  return 'checkable';
+}
+
+function taskProgressLabel(t){
+  if (t.id === 'open3') return Math.min(state.caseOpens,3)+'/3 кейсов открыто';
+  return '';
+}
 
 function viewTasks(){
   let s = topbar()+'<div class="h2">Задания</div>';
   TASKS.forEach(function(t){
-    const done = !!state.tasks[t.id];
+    const status = taskStatus(t);
+    const prog = taskProgressLabel(t);
+    let btnLabel = 'Выполнить';
+    let btnCls = '';
+    let onclick = '';
+    if (status === 'done'){ btnLabel = 'Готово'; btnCls = 'done'; }
+    else if (status === 'locked'){ btnLabel = 'Авто'; btnCls = 'done'; }
+    else if (t.kind === 'daily'){ btnLabel = 'Забрать'; onclick = 'claimDaily()'; }
+    else if (t.kind === 'server'){ btnLabel = t.id==='sub' ? 'Проверить' : 'Пригласить'; onclick = t.id==='sub' ? 'checkSub()' : 'inviteFriend()'; }
     s += '<div class="task"><div class="taskico">'+t.ico+'</div>'
-      + '<div style="flex:1"><div class="taskname">'+t.name+'</div><div class="taskrew">+'+t.reward+' звёзд</div></div>'
-      + '<button class="taskbtn '+(done?'done':'')+'" onclick="doTask(\''+t.id+'\')">'+(done?'Готово':'Выполнить')+'</button></div>';
+      + '<div style="flex:1"><div class="taskname">'+t.name+'</div><div class="taskrew">+'+t.reward+' звёзд</div>'
+      + (prog?'<div class="muted">'+prog+'</div>':'')+'</div>'
+      + '<button class="taskbtn '+btnCls+'" '+(onclick?'onclick="'+onclick+'"':'')+' '+(status==='done'||status==='locked'?'disabled':'')+'>'+btnLabel+'</button></div>';
   });
   return s;
 }
 
-function doTask(id){
-  if (state.tasks[id]) return;
+function grantTask(id){
   const t = TASKS.find(function(x){ return x.id===id; });
-  if (t.url && tg && tg.openTelegramLink) tg.openTelegramLink(t.url);
+  if (!t || state.tasks[id]) return;
   state.tasks[id] = true;
-  state.stars += t.reward;
-  state.earned += t.reward;
+  state.stars += t.reward; state.earned += t.reward;
+  state.history.unshift({type:'task', text:'Задание: '+t.name, value:'+'+t.reward, date:Date.now()});
   save(); notify('success'); render();
   toast('Награда получена: +'+t.reward);
+}
+
+function claimDaily(){
+  if (!isDailyAvailable()) return;
+  const t = TASKS.find(function(x){ return x.id==='daily'; });
+  state.dailyClaimedAt = Date.now();
+  state.stars += t.reward; state.earned += t.reward;
+  state.history.unshift({type:'task', text:'Ежедневная награда', value:'+'+t.reward, date:Date.now()});
+  save(); notify('success'); render();
+  toast('Награда получена: +'+t.reward);
+}
+
+// Проверка подписки — реальная, через бэкенд (server.py), который спрашивает
+// у Telegram Bot API bot.getChatMember. Без этого бэкенда честно проверить
+// подписку из браузера НЕВОЗМОЖНО (у клиента нет доступа к Bot API), поэтому
+// кнопка просто открывает канал, пока API_BASE не настроен.
+async function checkSub(){
+  if (state.tasks.sub) return;
+  if (tg && tg.openTelegramLink) tg.openTelegramLink('https://t.me/'+CHANNEL_USERNAME);
+  if (!API_BASE){
+    toast('Сервис проверки не настроен (см. server.py)');
+    return;
+  }
+  toast('Проверяю подписку...');
+  try {
+    const initData = tg && tg.initData ? tg.initData : '';
+    const res = await fetch(API_BASE+'/api/check_subscription', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({initData: initData, channel: CHANNEL_USERNAME})
+    });
+    const data = await res.json();
+    if (data.subscribed) grantTask('sub');
+    else toast('Подписка не найдена. Подпишись и нажми ещё раз');
+  } catch(e){
+    toast('Не удалось проверить, попробуй позже');
+  }
+}
+
+// Реферал — по-хорошему считается на сервере бота (по deep-link t.me/bot?start=ref_<id>),
+// т.к. только бот видит, кто реально пришёл по чьей ссылке. Здесь просто делимся ссылкой;
+// начисление награды должно приходить с сервера (см. пояснение в чате), не с клиента.
+function inviteFriend(){
+  const uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : '';
+  const link = 'https://t.me/'+BOT_USERNAME+'?start=ref_'+uid;
+  if (tg && tg.switchInlineQuery){
+    tg.switchInlineQuery('Забирай подарки в Easy Gift: '+link, ['users','groups']);
+  } else if (navigator.share){
+    navigator.share({title:'Easy Gift', text:'Забирай подарки в Easy Gift', url:link});
+  } else {
+    navigator.clipboard && navigator.clipboard.writeText(link);
+    toast('Ссылка скопирована');
+  }
 }
 
 let crash = {running:false, mult:1, point:1, bet:10, timer:null, cashed:false};
@@ -225,6 +320,7 @@ function cashout(){
   crash.running = false; crash.cashed = true;
   save(); notify('success'); render();
   toast('Забрано '+win);
+  grantTask('crash');
 }
 
 function bust(){
@@ -235,6 +331,7 @@ function bust(){
   const el = document.getElementById('mult');
   if (el){ el.className = 'mult bust'; el.textContent = crash.point.toFixed(2)+'x'; }
   toast('Крах на '+crash.point.toFixed(2)+'x');
+  grantTask('crash');
 }
 
 let pvp = {side:'heads', bet:10, spinning:false};
@@ -405,20 +502,51 @@ function rollItem(pool){
   return list[0];
 }
 
-function openCase(id){
+// Шаг 1: открываем карточку кейса — сверху пустая рулетка (ещё не крутится),
+// снизу список всех призов, которые могут выпасть, отсортированный от частых к редким.
+function poolPreview(c){
+  const list = c.pool.map(itemById).slice().sort(function(a,b){ return b.rarity-a.rarity; });
+  return '<div class="poolgrid">' + list.map(function(it){
+    return '<div class="poolitem">'
+      + '<div class="poolimg">'+img('assets/items/'+it.id+'.png','',it.name)+'</div>'
+      + '<div class="poolname">'+it.name+'</div>'
+      + '<div class="poolprice">'+STAR+it.price+'</div>'
+      + '</div>';
+  }).join('') + '</div>';
+}
+
+function openCaseDetail(id){
+  const c = CASES.find(function(x){ return x.id === id; });
+  const root = document.getElementById('modal-root');
+  root.innerHTML = '<div class="modal"><div class="sheet">'
+    + '<div class="sheettitle">'+c.name+'</div>'
+    + '<div class="roul" id="roulbox"><div class="marker"></div>'
+    + '<div class="rouldim">Нажми «Открыть», чтобы крутить</div></div>'
+    + '<div id="result"></div>'
+    + '<div class="poollabel">Возможные призы</div>'
+    + poolPreview(c)
+    + '<div class="row" style="margin-top:12px">'
+    + '<button class="btn sec" onclick="closeModal()">Закрыть</button>'
+    + '<button class="btn" onclick="spinCase(\''+c.id+'\')" '+(state.stars<c.price?'disabled':'')+'>Открыть за '+c.price+'</button>'
+    + '</div></div></div>';
+  hap('sel');
+}
+
+// Шаг 2: собственно спин — тот же алгоритм выбора приза (rollItem), что и раньше.
+function spinCase(id){
   const c = CASES.find(function(x){ return x.id === id; });
   if (state.stars < c.price){ toast('Недостаточно звёзд'); return; }
-  state.stars -= c.price; save();
+  state.stars -= c.price;
+  state.caseOpens = (state.caseOpens||0) + 1;
+  save();
   const won = rollItem(c.pool);
   const strip = [];
   for (let i=0;i<40;i++) strip.push(rollItem(c.pool));
   strip[35] = won;
-  const root = document.getElementById('modal-root');
-  root.innerHTML = '<div class="modal"><div class="sheet">'
-    + '<div class="sheettitle">'+c.name+'</div>'
-    + '<div class="roul"><div class="marker"></div><div class="roulline" id="roulline">'
+  const box = document.getElementById('roulbox');
+  box.innerHTML = '<div class="marker"></div><div class="roulline" id="roulline">'
     + strip.map(function(it){ return '<div class="roulitem">'+img('assets/items/'+it.id+'.png','','')+'</div>'; }).join('')
-    + '</div></div><div id="result"></div></div></div>';
+    + '</div>';
   hap('medium');
   const line = document.getElementById('roulline');
   const offset = 35*106 + 48 - (Math.min(window.innerWidth,640)/2);
@@ -434,6 +562,7 @@ function openCase(id){
       + '<button class="btn" onclick="quickSell(\''+won.id+'\')">Продать за '+won.price+'</button></div>';
     const bal = document.getElementById('bal');
     if (bal) bal.textContent = state.stars;
+    if (state.caseOpens >= 3) grantTask('open3');
   }, 4400);
 }
 
