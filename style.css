@@ -131,6 +131,15 @@ button{font-family:inherit;border:0;outline:0;background:none;color:inherit}
 .wonrow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}
 .wonrow img{width:56px;height:56px;object-fit:contain}
 
+.rouldim{width:100%;text-align:center;color:var(--muted);font-size:13px;font-weight:600}
+.poollabel{font-size:13px;font-weight:700;color:var(--muted);margin:4px 2px 8px 2px}
+.poolgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:230px;overflow-y:auto}
+.poolitem{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.poolimg{width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+.poolimg img{width:44px;height:44px;object-fit:contain}
+.poolname{font-size:11px;font-weight:600;margin-top:4px;line-height:13px;min-height:26px}
+.poolprice{font-size:11px;font-weight:700;color:var(--gold);margin-top:2px}
+
 #toast{position:fixed;left:0;right:0;bottom:96px;display:flex;justify-content:center;pointer-events:none;z-index:60}
 #toast div{background:#22334a;border:1px solid var(--line);color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s}
 #toast div.show{opacity:1}
