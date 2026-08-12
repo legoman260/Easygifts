@@ -1,0 +1,489 @@
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  if (tg.setHeaderColor) tg.setHeaderColor('#0e151f');
+  if (tg.setBackgroundColor) tg.setBackgroundColor('#0e151f');
+  if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+}
+
+const STAR = '<svg viewBox="0 0 24 24" width="15" height="15" fill="#ffc23c"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const TICKET = '<svg viewBox="0 0 24 24" width="14" height="14" fill="#e5544b"><path d="M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4z"/></svg>';
+
+const ICONS = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 13h18M12 8v13"/><path d="M12 8S9.6 3.6 7.2 5.3 12 8 12 8zM12 8s2.4-4.4 4.8-2.7S12 8 12 8z"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+  crash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-5.5 3.6-9 9-9 0 5.2-3.9 9-9 9z"/><path d="M12 21c0-4-2.9-6.8-6.8-6.8C5.2 18 8 21 12 21z"/><path d="M12 21V9"/></svg>',
+  pvp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-2.8 2.2-5 5-5M21 20c0-2.8-2.2-5-5-5"/></svg>',
+  modes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>',
+  profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
+};
+
+const ITEMS = [
+  {id:'item_01', name:'Плюшевый мишка', price:6, rarity:60},
+  {id:'item_02', name:'Сердце', price:9, rarity:50},
+  {id:'item_03', name:'Кофе', price:12, rarity:40},
+  {id:'item_04', name:'Носки', price:15, rarity:34},
+  {id:'item_05', name:'Снежный шар', price:20, rarity:26},
+  {id:'item_06', name:'Ракета', price:28, rarity:20},
+  {id:'item_07', name:'Кубок', price:40, rarity:14},
+  {id:'item_08', name:'Кольцо', price:55, rarity:9},
+  {id:'item_09', name:'Алмаз', price:80, rarity:6},
+  {id:'item_10', name:'Корона', price:120, rarity:3},
+  {id:'item_11', name:'Дракон', price:200, rarity:1.4},
+  {id:'item_12', name:'Легенда', price:350, rarity:0.6}
+];
+
+const CASES = [
+  {id:'ton_gram_capsule', name:'TON GRAM Capsule', price:5, badge:'Лимит', badgeType:'limit', progress:{cur:69469,max:75000}, isNew:false, pool:['item_01','item_02','item_03','item_06','item_09','item_11']},
+  {id:'rgb_capsule_case', name:'RGB Capsule Case', price:8, badge:'Новый', badgeType:'new', isNew:true, pool:['item_01','item_02','item_04','item_05','item_08','item_12']},
+  {id:'promo_case', name:'Promo Case', price:0, isNew:false, pool:['item_01','item_02','item_03']},
+  {id:'star_case', name:'Star Case', price:1, isNew:false, pool:['item_01','item_02','item_04','item_07']},
+  {id:'lite_case', name:'Lite Case', price:3, isNew:false, pool:['item_01','item_03','item_05']},
+  {id:'regular_case', name:'Regular Case', price:12, isNew:false, pool:['item_02','item_04','item_06','item_08','item_10']},
+  {id:'farm_case', name:'Farm Case', price:15, isNew:false, pool:['item_03','item_05','item_07','item_09']},
+  {id:'flex_case', name:'Flex Case', price:25, isNew:false, pool:['item_04','item_06','item_08','item_10','item_11']},
+  {id:'vision_case', name:'Vision Case', price:35, isNew:false, pool:['item_05','item_07','item_09','item_11']},
+  {id:'fresh_case', name:'Fresh Case', price:45, isNew:false, pool:['item_06','item_08','item_10','item_12']},
+  {id:'easy_case', name:'Easy Case', price:60, isNew:false, pool:['item_07','item_09','item_11','item_12']},
+  {id:'gold_case', name:'Gold Case', price:90, isNew:false, pool:['item_08','item_10','item_11','item_12']}
+];
+
+const SORTS = ['Лимитированные','Сначала дешёвые','Сначала дорогие','Новинки'];
+
+const DEFAULT_STATE = {
+  stars: 13,
+  earned: 22,
+  tickets: 0,
+  rank: 564798,
+  tab: 'home',
+  sort: 0,
+  inventory: [],
+  history: [],
+  tasks: {}
+};
+
+let state = load();
+let user = {name:'Игрок', photo:'assets/ui/avatar.png'};
+if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+  const u = tg.initDataUnsafe.user;
+  user.name = u.first_name || 'Игрок';
+  if (u.photo_url) user.photo = u.photo_url;
+}
+
+function load(){
+  try {
+    const raw = localStorage.getItem('easygift_state');
+    if (!raw) return Object.assign({}, DEFAULT_STATE);
+    return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
+  } catch(e){ return Object.assign({}, DEFAULT_STATE); }
+}
+function save(){ localStorage.setItem('easygift_state', JSON.stringify(state)); }
+function hap(t){ if (tg && tg.HapticFeedback){ if (t==='sel') tg.HapticFeedback.selectionChanged(); else tg.HapticFeedback.impactOccurred(t||'light'); } }
+function notify(t){ if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(t); }
+function itemById(id){ return ITEMS.find(function(i){ return i.id === id; }); }
+function img(src, cls, alt){
+  return '<img class="'+(cls||'')+'" src="'+src+'" alt="'+(alt||'')+'" onerror="this.replaceWith(makePh())">';
+}
+function makePh(){ const d=document.createElement('div'); d.className='ph'; d.textContent='нет картинки'; return d; }
+window.makePh = makePh;
+
+function toast(text){
+  const root = document.getElementById('toast');
+  root.innerHTML = '<div>'+text+'</div>';
+  const el = root.firstChild;
+  requestAnimationFrame(function(){ el.classList.add('show'); });
+  setTimeout(function(){ el.classList.remove('show'); setTimeout(function(){ root.innerHTML=''; },220); }, 1700);
+}
+
+function topbar(){
+  return '<div class="topbar">'
+    + '<img class="avatar" src="'+user.photo+'" alt="" onerror="this.src=\'assets/ui/avatar.png\'">'
+    + '<div class="topinfo"><div class="topname">'+user.name+'</div><div class="topsub">'+state.earned+' звёзд заработано</div></div>'
+    + '<div class="balance">'+STAR+'<span id="bal">'+state.stars+'</span></div>'
+    + '<button class="addbtn" onclick="topUp()">+</button>'
+    + '</div>';
+}
+
+function livestrip(){
+  let s = '';
+  for (let i=1;i<=8;i++) s += '<div class="liveitem">'+img('assets/live/live_'+i+'.png','','')+'</div>';
+  return '<div class="live"><div class="livelabel"><div class="livedot"></div><span>LIVE</span></div><div class="livestrip">'+s+'</div></div>';
+}
+
+function banner(){
+  return '<div class="banner" onclick="openStarsBot()">'
+    + '<div class="bannericon">'+img('assets/ui/stars_box.png','','')+'</div>'
+    + '<div style="flex:1"><div class="bannertitle">Купить Telegram звёзды</div><div class="bannersub">Быстро и выгодно в нашем боте</div></div>'
+    + '<div class="chev">›</div></div>';
+}
+
+function sortbar(){
+  return '<div class="sort" onclick="nextSort()">'
+    + '<div><div class="sortlabel">Сортировка</div><div class="sortvalue">'+SORTS[state.sort]+'</div></div>'
+    + '<div class="sortarrows"><div>▲</div><div>▼</div></div></div>';
+}
+
+function sortedCases(){
+  const list = CASES.slice();
+  if (state.sort === 1) list.sort(function(a,b){ return a.price-b.price; });
+  if (state.sort === 2) list.sort(function(a,b){ return b.price-a.price; });
+  if (state.sort === 3) list.sort(function(a,b){ return (b.isNew?1:0)-(a.isNew?1:0); });
+  if (state.sort === 0) list.sort(function(a,b){ return (b.badge?1:0)-(a.badge?1:0); });
+  return list;
+}
+
+function caseCard(c){
+  let head = '<div class="casename">'+c.name+'</div>';
+  if (c.badge) head += '<div class="badge '+c.badgeType+'">'+c.badge+'</div>';
+  if (c.progress){
+    const p = Math.round(c.progress.cur/c.progress.max*100);
+    head += '<div class="progress"><div class="progressfill" style="width:'+p+'%"></div><div class="progresstext">'+c.progress.cur+' / '+c.progress.max+'</div></div>';
+  }
+  return '<div class="case" onclick="openCase(\''+c.id+'\')">'+head
+    + '<div class="caseimg">'+img('assets/cases/'+c.id+'.png','',c.name)+'</div>'
+    + '<div class="price">'+STAR+c.price+'</div></div>';
+}
+
+function viewHome(){
+  return topbar()+livestrip()+banner()+sortbar()
+    + '<div class="grid">'+sortedCases().map(caseCard).join('')+'</div>';
+}
+
+const TASKS = [
+  {id:'sub', ico:'📢', name:'Подписаться на канал', reward:2, url:'https://t.me/telegram'},
+  {id:'invite', ico:'👥', name:'Пригласить друга', reward:5},
+  {id:'open3', ico:'🎁', name:'Открыть 3 кейса', reward:3},
+  {id:'crash', ico:'🚀', name:'Сыграть в Краш', reward:2},
+  {id:'daily', ico:'🗓', name:'Ежедневный вход', reward:1}
+];
+
+function viewTasks(){
+  let s = topbar()+'<div class="h2">Задания</div>';
+  TASKS.forEach(function(t){
+    const done = !!state.tasks[t.id];
+    s += '<div class="task"><div class="taskico">'+t.ico+'</div>'
+      + '<div style="flex:1"><div class="taskname">'+t.name+'</div><div class="taskrew">+'+t.reward+' звёзд</div></div>'
+      + '<button class="taskbtn '+(done?'done':'')+'" onclick="doTask(\''+t.id+'\')">'+(done?'Готово':'Выполнить')+'</button></div>';
+  });
+  return s;
+}
+
+function doTask(id){
+  if (state.tasks[id]) return;
+  const t = TASKS.find(function(x){ return x.id===id; });
+  if (t.url && tg && tg.openTelegramLink) tg.openTelegramLink(t.url);
+  state.tasks[id] = true;
+  state.stars += t.reward;
+  state.earned += t.reward;
+  save(); notify('success'); render();
+  toast('Награда получена: +'+t.reward);
+}
+
+let crash = {running:false, mult:1, point:1, bet:10, timer:null, cashed:false};
+
+function viewCrash(){
+  return topbar()
+    + '<div class="crashbox"><div class="mult'+(crash.running?' run':'')+'" id="mult">'+crash.mult.toFixed(2)+'x</div></div>'
+    + '<div class="stake">'+STAR+'<input id="bet" type="number" min="1" value="'+crash.bet+'"></div>'
+    + '<div class="chipset"><div class="chip" onclick="setBet(5)">5</div><div class="chip" onclick="setBet(10)">10</div><div class="chip" onclick="setBet(25)">25</div><div class="chip" onclick="setBet(50)">50</div></div>'
+    + (crash.running
+        ? '<button class="btn green" onclick="cashout()">Забрать '+(crash.bet*crash.mult).toFixed(0)+'</button>'
+        : '<button class="btn" onclick="startCrash()">Сделать ставку</button>')
+    + '<div class="muted" style="text-align:center;margin-top:12px">Множитель растёт, забирай до краха</div>';
+}
+
+function setBet(v){ crash.bet = v; hap('sel'); render(); }
+
+function startCrash(){
+  const input = document.getElementById('bet');
+  const bet = Math.max(1, parseInt(input && input.value ? input.value : crash.bet, 10) || 1);
+  if (bet > state.stars) { toast('Недостаточно звёзд'); return; }
+  crash.bet = bet;
+  state.stars -= bet;
+  save();
+  crash.running = true; crash.cashed = false; crash.mult = 1;
+  crash.point = Math.max(1.01, Math.pow(Math.random(), -0.55));
+  render();
+  crash.timer = setInterval(function(){
+    crash.mult = crash.mult * 1.012 + 0.002;
+    if (crash.mult >= crash.point) { bust(); return; }
+    const el = document.getElementById('mult');
+    if (el) el.textContent = crash.mult.toFixed(2)+'x';
+    const btn = document.querySelector('.btn.green');
+    if (btn) btn.textContent = 'Забрать '+(crash.bet*crash.mult).toFixed(0);
+    if (Math.random() < 0.06) hap('light');
+  }, 90);
+}
+
+function cashout(){
+  if (!crash.running) return;
+  clearInterval(crash.timer);
+  const win = Math.floor(crash.bet*crash.mult);
+  state.stars += win; state.earned += Math.max(0, win-crash.bet);
+  state.history.unshift({type:'crash', text:'Краш x'+crash.mult.toFixed(2), value:'+'+win, date:Date.now()});
+  crash.running = false; crash.cashed = true;
+  save(); notify('success'); render();
+  toast('Забрано '+win);
+}
+
+function bust(){
+  clearInterval(crash.timer);
+  crash.running = false;
+  state.history.unshift({type:'crash', text:'Краш x'+crash.point.toFixed(2), value:'-'+crash.bet, date:Date.now()});
+  save(); notify('error'); render();
+  const el = document.getElementById('mult');
+  if (el){ el.className = 'mult bust'; el.textContent = crash.point.toFixed(2)+'x'; }
+  toast('Крах на '+crash.point.toFixed(2)+'x');
+}
+
+let pvp = {side:'heads', bet:10, spinning:false};
+
+function viewPvp(){
+  return topbar()
+    + '<div class="h2">PVP монетка</div>'
+    + '<div class="coin'+(pvp.spinning?' spin':'')+'" id="coin">'+(pvp.side==='heads'?'★':'✦')+'</div>'
+    + '<div class="row" style="margin-bottom:12px">'
+    + '<button class="btn '+(pvp.side==='heads'?'':'sec')+'" onclick="pickSide(\'heads\')">Орёл</button>'
+    + '<button class="btn '+(pvp.side==='tails'?'':'sec')+'" onclick="pickSide(\'tails\')">Решка</button></div>'
+    + '<div class="stake">'+STAR+'<input id="pvpbet" type="number" min="1" value="'+pvp.bet+'"></div>'
+    + '<button class="btn" onclick="flip()" '+(pvp.spinning?'disabled':'')+'>Играть против бота</button>';
+}
+
+function pickSide(s){ pvp.side = s; hap('sel'); render(); }
+
+function flip(){
+  const input = document.getElementById('pvpbet');
+  const bet = Math.max(1, parseInt(input && input.value ? input.value : pvp.bet, 10) || 1);
+  if (bet > state.stars){ toast('Недостаточно звёзд'); return; }
+  pvp.bet = bet; state.stars -= bet; pvp.spinning = true; save(); render();
+  setTimeout(function(){
+    const res = Math.random() < 0.5 ? 'heads' : 'tails';
+    pvp.spinning = false;
+    if (res === pvp.side){
+      const win = bet*2;
+      state.stars += win; state.earned += bet;
+      state.history.unshift({type:'pvp', text:'PVP победа', value:'+'+win, date:Date.now()});
+      notify('success'); save(); render(); toast('Победа, +'+win);
+    } else {
+      state.history.unshift({type:'pvp', text:'PVP поражение', value:'-'+bet, date:Date.now()});
+      notify('error'); save(); render(); toast('Поражение');
+    }
+  }, 1600);
+}
+
+let mines = {active:false, bet:10, bombs:[], opened:[], mult:1, finished:false};
+
+function viewModes(){
+  let cells = '';
+  for (let i=0;i<25;i++){
+    let cls = 'cell';
+    let txt = '';
+    if (mines.opened.indexOf(i) >= 0){ cls += ' open'; txt = '💎'; }
+    if (!mines.active && mines.finished && mines.bombs.indexOf(i) >= 0){ cls += ' boom'; txt = '💣'; }
+    cells += '<div class="'+cls+'" onclick="pick('+i+')">'+txt+'</div>';
+  }
+  return topbar()
+    + '<div class="h2">Режимы</div>'
+    + '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="taskname">Мины</div><div class="muted">3 бомбы на поле 5x5</div></div><div class="pill">x'+mines.mult.toFixed(2)+'</div></div></div>'
+    + '<div class="mines">'+cells+'</div>'
+    + '<div class="stake">'+STAR+'<input id="minebet" type="number" min="1" value="'+mines.bet+'"></div>'
+    + (mines.active
+        ? '<button class="btn green" onclick="minesCash()">Забрать '+Math.floor(mines.bet*mines.mult)+'</button>'
+        : '<button class="btn" onclick="minesStart()">Начать игру</button>')
+    + '<div class="panel" style="margin-top:16px"><div class="taskname">Апгрейд</div><div class="muted" style="margin:6px 0 12px 0">Шанс 40 процентов удвоить ставку</div><button class="btn sec" onclick="upgrade()">Апгрейд x2</button></div>';
+}
+
+function minesStart(){
+  const input = document.getElementById('minebet');
+  const bet = Math.max(1, parseInt(input && input.value ? input.value : mines.bet, 10) || 1);
+  if (bet > state.stars){ toast('Недостаточно звёзд'); return; }
+  mines.bet = bet; state.stars -= bet;
+  mines.active = true; mines.finished = false; mines.opened = []; mines.mult = 1; mines.bombs = [];
+  while (mines.bombs.length < 3){
+    const n = Math.floor(Math.random()*25);
+    if (mines.bombs.indexOf(n) < 0) mines.bombs.push(n);
+  }
+  save(); render();
+}
+
+function pick(i){
+  if (!mines.active) return;
+  if (mines.opened.indexOf(i) >= 0) return;
+  if (mines.bombs.indexOf(i) >= 0){
+    mines.active = false; mines.finished = true;
+    state.history.unshift({type:'mines', text:'Мины взрыв', value:'-'+mines.bet, date:Date.now()});
+    save(); notify('error'); render(); toast('Бомба');
+    return;
+  }
+  mines.opened.push(i);
+  mines.mult = mines.mult * (25 - mines.opened.length + 1) / (25 - mines.opened.length + 1 - 3);
+  hap('light'); render();
+}
+
+function minesCash(){
+  const win = Math.floor(mines.bet*mines.mult);
+  state.stars += win; state.earned += Math.max(0, win-mines.bet);
+  state.history.unshift({type:'mines', text:'Мины x'+mines.mult.toFixed(2), value:'+'+win, date:Date.now()});
+  mines.active = false; mines.finished = true;
+  save(); notify('success'); render(); toast('Забрано '+win);
+}
+
+function upgrade(){
+  const bet = 10;
+  if (state.stars < bet){ toast('Недостаточно звёзд'); return; }
+  state.stars -= bet;
+  if (Math.random() < 0.4){
+    state.stars += bet*2; state.earned += bet;
+    state.history.unshift({type:'upgrade', text:'Апгрейд успех', value:'+'+bet*2, date:Date.now()});
+    notify('success'); toast('Апгрейд удался');
+  } else {
+    state.history.unshift({type:'upgrade', text:'Апгрейд провал', value:'-'+bet, date:Date.now()});
+    notify('error'); toast('Апгрейд не удался');
+  }
+  save(); render();
+}
+
+let profileTab = 'profile';
+
+function viewProfile(){
+  let body = '';
+  if (profileTab === 'profile'){
+    body = '<div class="panel"><div class="rowuser">'
+      + '<img class="avatar" src="'+user.photo+'" alt="" onerror="this.src=\'assets/ui/avatar.png\'">'
+      + '<div style="flex:1"><div class="topname">'+user.name+'</div><div class="rank">Вы на #'+state.rank+' месте</div></div>'
+      + '<div class="pill">'+TICKET+state.tickets+'</div></div></div>';
+    if (state.inventory.length === 0){
+      body += '<div class="empty">Не найдено нераспределённых<br>подарков</div>';
+    } else {
+      body += state.inventory.map(function(it){
+        const item = itemById(it.id);
+        return '<div class="wonrow">'+img('assets/items/'+it.id+'.png','','')
+          + '<div style="flex:1"><div class="taskname">'+item.name+'</div><div class="taskrew">'+item.price+' звёзд</div></div>'
+          + '<button class="taskbtn" onclick="sellItem(\''+it.uid+'\')">Продать</button></div>';
+      }).join('');
+    }
+  }
+  if (profileTab === 'history'){
+    body = state.history.length === 0
+      ? '<div class="empty">История пуста</div>'
+      : state.history.slice(0,50).map(function(h){
+          return '<div class="task"><div class="taskico">🕘</div><div style="flex:1"><div class="taskname">'+h.text+'</div><div class="muted">'+new Date(h.date).toLocaleString('ru-RU')+'</div></div><div class="pill">'+h.value+'</div></div>';
+        }).join('');
+  }
+  if (profileTab === 'rating'){
+    const rows = [[1,'Артём',18420],[2,'Kirill',15990],[3,'Мария',12310],[4,'Denis',9870],[5,'Амина',8140]];
+    body = rows.map(function(r){
+      return '<div class="task"><div class="taskico">'+r[0]+'</div><div style="flex:1"><div class="taskname">'+r[1]+'</div></div><div class="pill">'+STAR+r[2]+'</div></div>';
+    }).join('') + '<div class="task"><div class="taskico">#</div><div style="flex:1"><div class="taskname">'+user.name+'</div><div class="muted">Вы на #'+state.rank+' месте</div></div><div class="pill">'+STAR+state.earned+'</div></div>';
+  }
+  return topbar()
+    + '<div class="tabs">'
+    + '<button class="'+(profileTab==='profile'?'on':'')+'" onclick="setProfileTab(\'profile\')">Профиль</button>'
+    + '<button class="'+(profileTab==='history'?'on':'')+'" onclick="setProfileTab(\'history\')">История</button>'
+    + '<button class="'+(profileTab==='rating'?'on':'')+'" onclick="setProfileTab(\'rating\')">Рейтинг</button>'
+    + '</div>' + body;
+}
+
+function setProfileTab(t){ profileTab = t; hap('sel'); render(); }
+
+function sellItem(uid){
+  const idx = state.inventory.findIndex(function(i){ return i.uid === uid; });
+  if (idx < 0) return;
+  const item = itemById(state.inventory[idx].id);
+  state.inventory.splice(idx,1);
+  state.stars += item.price; state.earned += item.price;
+  state.history.unshift({type:'sell', text:'Продажа '+item.name, value:'+'+item.price, date:Date.now()});
+  save(); notify('success'); render(); toast('Продано за '+item.price);
+}
+
+function rollItem(pool){
+  const list = pool.map(itemById);
+  const total = list.reduce(function(s,i){ return s+i.rarity; }, 0);
+  let r = Math.random()*total;
+  for (let i=0;i<list.length;i++){ r -= list[i].rarity; if (r <= 0) return list[i]; }
+  return list[0];
+}
+
+function openCase(id){
+  const c = CASES.find(function(x){ return x.id === id; });
+  if (state.stars < c.price){ toast('Недостаточно звёзд'); return; }
+  state.stars -= c.price; save();
+  const won = rollItem(c.pool);
+  const strip = [];
+  for (let i=0;i<40;i++) strip.push(rollItem(c.pool));
+  strip[35] = won;
+  const root = document.getElementById('modal-root');
+  root.innerHTML = '<div class="modal"><div class="sheet">'
+    + '<div class="sheettitle">'+c.name+'</div>'
+    + '<div class="roul"><div class="marker"></div><div class="roulline" id="roulline">'
+    + strip.map(function(it){ return '<div class="roulitem">'+img('assets/items/'+it.id+'.png','','')+'</div>'; }).join('')
+    + '</div></div><div id="result"></div></div></div>';
+  hap('medium');
+  const line = document.getElementById('roulline');
+  const offset = 35*106 + 48 - (Math.min(window.innerWidth,640)/2);
+  requestAnimationFrame(function(){ line.style.transform = 'translateX(-'+offset+'px)'; });
+  setTimeout(function(){
+    state.inventory.unshift({uid:String(Date.now())+Math.random(), id:won.id});
+    state.history.unshift({type:'case', text:c.name+': '+won.name, value:'+'+won.price, date:Date.now()});
+    save(); notify('success');
+    document.getElementById('result').innerHTML =
+      '<div class="wonrow">'+img('assets/items/'+won.id+'.png','','')
+      + '<div style="flex:1"><div class="taskname">'+won.name+'</div><div class="taskrew">'+won.price+' звёзд</div></div></div>'
+      + '<div class="row"><button class="btn sec" onclick="closeModal()">Забрать</button>'
+      + '<button class="btn" onclick="quickSell(\''+won.id+'\')">Продать за '+won.price+'</button></div>';
+    const bal = document.getElementById('bal');
+    if (bal) bal.textContent = state.stars;
+  }, 4400);
+}
+
+function quickSell(id){
+  const item = itemById(id);
+  const idx = state.inventory.findIndex(function(i){ return i.id === id; });
+  if (idx >= 0) state.inventory.splice(idx,1);
+  state.stars += item.price; state.earned += item.price;
+  save(); closeModal(); toast('Продано за '+item.price);
+}
+
+function closeModal(){ document.getElementById('modal-root').innerHTML = ''; render(); }
+
+function nextSort(){ state.sort = (state.sort+1)%SORTS.length; hap('sel'); save(); render(); }
+function topUp(){ openStarsBot(); }
+function openStarsBot(){
+  if (tg && tg.openTelegramLink) tg.openTelegramLink('https://t.me/PremiumBot');
+  else window.open('https://t.me/PremiumBot','_blank');
+}
+
+const TABS = [
+  {id:'home', label:'Главная', icon:'home'},
+  {id:'tasks', label:'Задания', icon:'tasks'},
+  {id:'crash', label:'Краш', icon:'crash'},
+  {id:'pvp', label:'PVP', icon:'pvp'},
+  {id:'modes', label:'Режимы', icon:'modes'},
+  {id:'profile', label:'Профиль', icon:'profile'}
+];
+
+function tabbar(){
+  return '<div class="tabinner">'+TABS.map(function(t){
+    return '<button class="tab '+(state.tab===t.id?'active':'')+'" onclick="go(\''+t.id+'\')">'+ICONS[t.icon]+'<span>'+t.label+'</span></button>';
+  }).join('')+'</div>';
+}
+
+function go(id){
+  if (crash.running) return;
+  state.tab = id; hap('sel'); save(); render();
+  window.scrollTo(0,0);
+}
+
+function render(){
+  const v = document.getElementById('view');
+  if (state.tab === 'home') v.innerHTML = viewHome();
+  if (state.tab === 'tasks') v.innerHTML = viewTasks();
+  if (state.tab === 'crash') v.innerHTML = viewCrash();
+  if (state.tab === 'pvp') v.innerHTML = viewPvp();
+  if (state.tab === 'modes') v.innerHTML = viewModes();
+  if (state.tab === 'profile') v.innerHTML = viewProfile();
+  document.getElementById('tabbar').innerHTML = tabbar();
+}
+
+render();
