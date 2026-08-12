@@ -22,7 +22,15 @@ const ICONS = {
 // Цены переведены в более "реальный" масштаб (x2.5 от исходных).
 // rarity (шансы выпадения) НЕ менялись — соотношение вероятностей то же самое,
 // поэтому мат.ожидание/эдж заведения относительно цены кейса остались как были.
+// Цены переведены в более "реальный" масштаб. rarity (шансы выпадения) НЕ
+// менялась для существующих подарков — соотношение вероятностей между ними
+// то же самое. Добавлены "звёздные" призы (stars:true) — это не картинка,
+// а просто мгновенное начисление звёзд, частый "безопасный" исход, чтобы
+// дешёвые кейсы не прыгали сразу на дорогой подарок.
 const ITEMS = [
+  {id:'stars_5', name:'5 звёзд', price:5, rarity:90, stars:true},
+  {id:'stars_10', name:'10 звёзд', price:10, rarity:70, stars:true},
+  {id:'stars_20', name:'20 звёзд', price:20, rarity:55, stars:true},
   {id:'item_01', name:'Плюшевый мишка', price:15, rarity:60},
   {id:'item_02', name:'Сердце', price:22, rarity:50},
   {id:'item_03', name:'Кофе', price:30, rarity:40},
@@ -37,19 +45,20 @@ const ITEMS = [
   {id:'item_12', name:'Легенда', price:875, rarity:0.6}
 ];
 
+// Пулы теперь собраны по ценовым уровням: минимальный возможный приз кейса
+// близок к его цене (а не в разы дороже), топ-приз даёт "азарт" на ступень выше.
 const CASES = [
-  {id:'ton_gram_capsule', name:'TON GRAM Capsule', price:13, badge:'Лимит', badgeType:'limit', progress:{cur:69469,max:75000}, isNew:false, pool:['item_01','item_02','item_03','item_06','item_09','item_11']},
-  {id:'rgb_capsule_case', name:'RGB Capsule Case', price:20, badge:'Новый', badgeType:'new', isNew:true, pool:['item_01','item_02','item_04','item_05','item_08','item_12']},
-  {id:'promo_case', name:'Promo Case', price:0, isNew:false, pool:['item_01','item_02','item_03']},
-  {id:'star_case', name:'Star Case', price:3, isNew:false, pool:['item_01','item_02','item_04','item_07']},
-  {id:'lite_case', name:'Lite Case', price:8, isNew:false, pool:['item_01','item_03','item_05']},
-  {id:'regular_case', name:'Regular Case', price:30, isNew:false, pool:['item_02','item_04','item_06','item_08','item_10']},
-  {id:'farm_case', name:'Farm Case', price:38, isNew:false, pool:['item_03','item_05','item_07','item_09']},
-  {id:'flex_case', name:'Flex Case', price:63, isNew:false, pool:['item_04','item_06','item_08','item_10','item_11']},
-  {id:'vision_case', name:'Vision Case', price:88, isNew:false, pool:['item_05','item_07','item_09','item_11']},
-  {id:'fresh_case', name:'Fresh Case', price:113, isNew:false, pool:['item_06','item_08','item_10','item_12']},
-  {id:'easy_case', name:'Easy Case', price:150, isNew:false, pool:['item_07','item_09','item_11','item_12']},
-  {id:'gold_case', name:'Gold Case', price:225, isNew:false, pool:['item_08','item_10','item_11','item_12']}
+  {id:'ton_gram_capsule', name:'TON GRAM Capsule', price:16, badge:'Лимит', badgeType:'limit', progress:{cur:69469,max:75000}, isNew:false, pool:['stars_10','item_01','item_02','item_03','item_06','item_09']},
+  {id:'rgb_capsule_case', name:'RGB Capsule Case', price:25, badge:'Новый', badgeType:'new', isNew:true, pool:['stars_20','item_01','item_02','item_04','item_05','item_08']},
+  {id:'star_case', name:'Star Case', price:5, isNew:false, pool:['stars_5','stars_10','item_01']},
+  {id:'lite_case', name:'Lite Case', price:10, isNew:false, pool:['stars_10','stars_20','item_01','item_02']},
+  {id:'regular_case', name:'Regular Case', price:35, isNew:false, pool:['stars_20','item_01','item_02','item_03','item_04']},
+  {id:'farm_case', name:'Farm Case', price:45, isNew:false, pool:['item_02','item_03','item_04','item_05']},
+  {id:'flex_case', name:'Flex Case', price:75, isNew:false, pool:['item_04','item_05','item_06','item_07']},
+  {id:'vision_case', name:'Vision Case', price:105, isNew:false, pool:['item_05','item_06','item_07','item_08']},
+  {id:'fresh_case', name:'Fresh Case', price:135, isNew:false, pool:['item_06','item_07','item_08','item_09']},
+  {id:'easy_case', name:'Easy Case', price:180, isNew:false, pool:['item_07','item_08','item_09','item_10']},
+  {id:'gold_case', name:'Gold Case', price:270, isNew:false, pool:['item_08','item_09','item_10','item_11','item_12']}
 ];
 
 const SORTS = ['Лимитированные','Сначала дешёвые','Сначала дорогие','Новинки'];
@@ -87,6 +96,11 @@ function save(){ localStorage.setItem('easygift_state', JSON.stringify(state)); 
 function hap(t){ if (tg && tg.HapticFeedback){ if (t==='sel') tg.HapticFeedback.selectionChanged(); else tg.HapticFeedback.impactOccurred(t||'light'); } }
 function notify(t){ if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(t); }
 function itemById(id){ return ITEMS.find(function(i){ return i.id === id; }); }
+// Для звёздных призов (stars:true) картинка не нужна — просто крупная звезда с числом.
+function itemVisual(it, cls){
+  if (it.stars) return '<div class="'+(cls||'')+' starsprize">'+STAR+'<span>'+it.price+'</span></div>';
+  return img('assets/items/'+it.id+'.png', cls, it.name);
+}
 function img(src, cls, alt){
   return '<img class="'+(cls||'')+'" src="'+src+'" alt="'+(alt||'')+'" onerror="this.replaceWith(makePh())">';
 }
@@ -114,13 +128,6 @@ function livestrip(){
   let s = '';
   for (let i=1;i<=8;i++) s += '<div class="liveitem">'+img('assets/live/live_'+i+'.png','','')+'</div>';
   return '<div class="live"><div class="livelabel"><div class="livedot"></div><span>LIVE</span></div><div class="livestrip">'+s+'</div></div>';
-}
-
-function banner(){
-  return '<div class="banner" onclick="openStarsBot()">'
-    + '<div class="bannericon">'+img('assets/ui/stars_box.png','','')+'</div>'
-    + '<div style="flex:1"><div class="bannertitle">Купить Telegram звёзды</div><div class="bannersub">Быстро и выгодно в нашем боте</div></div>'
-    + '<div class="chev">›</div></div>';
 }
 
 function sortbar(){
@@ -151,7 +158,7 @@ function caseCard(c){
 }
 
 function viewHome(){
-  return topbar()+livestrip()+banner()+sortbar()
+  return topbar()+livestrip()+sortbar()
     + '<div class="grid">'+sortedCases().map(caseCard).join('')+'</div>';
 }
 
@@ -455,7 +462,7 @@ function viewProfile(){
     } else {
       body += state.inventory.map(function(it){
         const item = itemById(it.id);
-        return '<div class="wonrow">'+img('assets/items/'+it.id+'.png','','')
+        return '<div class="wonrow">'+itemVisual(item,'')
           + '<div style="flex:1"><div class="taskname">'+item.name+'</div><div class="taskrew">'+item.price+' звёзд</div></div>'
           + '<button class="taskbtn" onclick="sellItem(\''+it.uid+'\')">Продать</button></div>';
       }).join('');
@@ -508,7 +515,7 @@ function poolPreview(c){
   const list = c.pool.map(itemById).slice().sort(function(a,b){ return b.rarity-a.rarity; });
   return '<div class="poolgrid">' + list.map(function(it){
     return '<div class="poolitem">'
-      + '<div class="poolimg">'+img('assets/items/'+it.id+'.png','',it.name)+'</div>'
+      + '<div class="poolimg">'+itemVisual(it,'')+'</div>'
       + '<div class="poolname">'+it.name+'</div>'
       + '<div class="poolprice">'+STAR+it.price+'</div>'
       + '</div>';
@@ -545,7 +552,7 @@ function spinCase(id){
   strip[35] = won;
   const box = document.getElementById('roulbox');
   box.innerHTML = '<div class="marker"></div><div class="roulline" id="roulline">'
-    + strip.map(function(it){ return '<div class="roulitem">'+img('assets/items/'+it.id+'.png','','')+'</div>'; }).join('')
+    + strip.map(function(it){ return '<div class="roulitem">'+itemVisual(it,'')+'</div>'; }).join('')
     + '</div>';
   hap('medium');
   const line = document.getElementById('roulline');
@@ -556,7 +563,7 @@ function spinCase(id){
     state.history.unshift({type:'case', text:c.name+': '+won.name, value:'+'+won.price, date:Date.now()});
     save(); notify('success');
     document.getElementById('result').innerHTML =
-      '<div class="wonrow">'+img('assets/items/'+won.id+'.png','','')
+      '<div class="wonrow">'+itemVisual(won,'')
       + '<div style="flex:1"><div class="taskname">'+won.name+'</div><div class="taskrew">'+won.price+' звёзд</div></div></div>'
       + '<div class="row"><button class="btn sec" onclick="closeModal()">Забрать</button>'
       + '<button class="btn" onclick="quickSell(\''+won.id+'\')">Продать за '+won.price+'</button></div>';
