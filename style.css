@@ -21,10 +21,10 @@ body{font-family:Inter,-apple-system,Roboto,sans-serif;overscroll-behavior:none;
 img{display:block;max-width:100%}
 button{font-family:inherit;border:0;outline:0;background:none;color:inherit}
 
-/* ---------- универсальная квадратная плитка под картинку ----------
-   Любая картинка любого размера кладётся в квадрат и выглядит одинаково.
-   --fit: contain — приз вписан целиком, ничего не обрезано и не растянуто.
-   .imgbox.fill (--fit: cover) — картинка заполняет квадрат целиком.        */
+/* ---------- universalnaja kvadratnaja plitka pod kartinku ----------
+   Ljubaja kartinka ljubogo razmera kladjotsja v kvadrat i vygljadit odinakovo.
+   --fit: contain - priz vpisan celikom, nichego ne obrezano i ne rastjanuto.
+   .imgbox.fill (--fit: cover) - kartinka zapolnjaet kvadrat celikom.        */
 .imgbox{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:14px;--fit:contain}
 .imgbox.fill{--fit:cover}
 .imgbox>img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--fit);object-position:center}
@@ -56,7 +56,7 @@ button{font-family:inherit;border:0;outline:0;background:none;color:inherit}
 .sortvalue{font-size:15px;font-weight:700;margin-top:2px}
 .sortarrows{display:flex;flex-direction:column;line-height:8px;color:var(--muted);font-size:11px}
 
-/* ---------- карточки кейсов: одинаковый размер, квадратная картинка ---------- */
+/* ---------- kartochki kejsov: odinakovyj razmer, kvadratnaja kartinka ---------- */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-items:stretch}
 .case{position:relative;height:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 10px 14px 10px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .case:active{transform:scale(.985)}
@@ -124,10 +124,10 @@ button{font-family:inherit;border:0;outline:0;background:none;color:inherit}
 .cell.open{background:#1d3a2c;border-color:#2b5c44}
 .cell.boom{background:#3d1f1f;border-color:#6b2f2f}
 
-/* ---------- монетка: одна монета, две разные грани ----------
-   Орёл — лицевая сторона, решка — обратная. Выбор стороны игроком
-   НЕ меняет монету, он только подсвечивает кнопку. Результат раунда
-   поворачивает монету: чётный поворот -> орёл, +180° -> решка.        */
+/* ---------- monetka: odna moneta, dve raznye grani ----------
+   Orjol - licevaja storona, reshka - obratnaja. Vybor storony igrokom
+   NE menjaet monetu, on tolko podsvechivaet knopku. Rezultat raunda
+   povorachivaet monetu: chjotnyj povorot -> orjol, +180° -> reshka.        */
 .coinwrap{width:150px;height:150px;margin:16px auto 20px auto;perspective:900px}
 .coininner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 2.2s cubic-bezier(.15,.7,.15,1)}
 .coinwrap.fast .coininner{transition:transform .25s linear}
