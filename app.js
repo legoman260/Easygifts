@@ -1,16 +1,16 @@
-/* ================== Easy Gift вЂ” mini app ==================
-   Р РµР°Р»СЊРЅС‹Рµ РґР°РЅРЅС‹Рµ РїСЂРёС…РѕРґСЏС‚ СЃ Р±СЌРєРµРЅРґР° (server.py + SQLite):
-   РёРјСЏ Рё Р°РІР°С‚Р°СЂ РёРіСЂРѕРєР°, Р±Р°Р»Р°РЅСЃ, РёРЅРІРµРЅС‚Р°СЂСЊ, РёСЃС‚РѕСЂРёСЏ, СЂРµР№С‚РёРЅРі,
-   LIVE-Р»РµРЅС‚Р° Рё РѕР±С‰РёР№ СЂР°СѓРЅРґ РљСЂР°С€Р° СЃ СЂРµР°Р»СЊРЅС‹РјРё СѓС‡Р°СЃС‚РЅРёРєР°РјРё.
+/* ================== Easy Gift — mini app ==================
+   Реальные данные приходят с бэкенда (server.py + SQLite):
+   имя и аватар игрока, баланс, инвентарь, история, рейтинг,
+   LIVE-лента и общий раунд Краша с реальными участниками.
 
-   Р’РџРРЁР Р°РґСЂРµСЃ СЃРІРѕРµРіРѕ Р±СЌРєРµРЅРґР°:
-     const API_BASE = 'https://api.С‚РІРѕР№-РґРѕРјРµРЅ.СЂСѓ';
-   РџСѓСЃС‚Рѕ => РѕС„Р»Р°Р№РЅ-РґРµРјРѕ: С‚РѕР»СЊРєРѕ С‚РІРѕРё Р»РѕРєР°Р»СЊРЅС‹Рµ РґР°РЅРЅС‹Рµ. РќРёРєР°РєРёС…
-   РІС‹РґСѓРјР°РЅРЅС‹С… РёРіСЂРѕРєРѕРІ Рё РёРјС‘РЅ РІ Р»Р°Р№РІ-Р»РµРЅС‚Рµ, СЂРµР№С‚РёРЅРіРµ Рё РљСЂР°С€Рµ РЅРµС‚ РЅРёРіРґРµ.
+   ВПИШИ адрес своего бэкенда:
+     const API_BASE = 'https://api.твой-домен.ру';
+   Пусто => офлайн-демо: только твои локальные данные. Никаких
+   выдуманных игроков и имён в лайв-ленте, рейтинге и Краше нет нигде.
 ========================================================== */
 const API_BASE = '';
-const CHANNEL_USERNAME = 'telegram';      // Р±РµР· @, С‚РѕС‚ Р¶Рµ РєР°РЅР°Р» С‡С‚Рѕ РІ bot.py
-const BOT_USERNAME = 'EasyGiftBot';       // Р—РђРњР•РќР РЅР° @username СЃРІРѕРµРіРѕ Р±РѕС‚Р°
+const CHANNEL_USERNAME = 'telegram';      // без @, тот же канал что в bot.py
+const BOT_USERNAME = 'EasyGiftBot';       // ЗАМЕНИ на @username своего бота
 
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
@@ -33,27 +33,27 @@ const ICONS = {
   profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
 };
 
-/* ---- РљР°С‚Р°Р»РѕРі. РСЃС‚РѕС‡РЅРёРє РїСЂР°РІРґС‹ вЂ” catalog.py РЅР° СЃРµСЂРІРµСЂРµ, СЌС‚Р° РєРѕРїРёСЏ РЅСѓР¶РЅР°
-   С‚РѕР»СЊРєРѕ РґР»СЏ РѕС„Р»Р°Р№РЅ-СЂРµР¶РёРјР°. РљРµР№СЃС‹ vision_case Рё fresh_case СѓРґР°Р»РµРЅС‹. ---- */
+/* ---- Каталог. Источник правды — catalog.py на сервере, эта копия нужна
+   только для офлайн-режима. Кейсы vision_case и fresh_case удалены. ---- */
 const FALLBACK_ITEMS = [
-  {id:'stars_5', name:'5 Р·РІС‘Р·Рґ', price:5, rarity:90, stars:true},
-  {id:'stars_10', name:'10 Р·РІС‘Р·Рґ', price:10, rarity:70, stars:true},
-  {id:'stars_20', name:'20 Р·РІС‘Р·Рґ', price:20, rarity:55, stars:true},
-  {id:'item_01', name:'РџР»СЋС€РµРІС‹Р№ РјРёС€РєР°', price:15, rarity:60},
-  {id:'item_02', name:'РЎРµСЂРґС†Рµ', price:22, rarity:50},
-  {id:'item_03', name:'РљРѕС„Рµ', price:30, rarity:40},
-  {id:'item_04', name:'РќРѕСЃРєРё', price:38, rarity:34},
-  {id:'item_05', name:'РЎРЅРµР¶РЅС‹Р№ С€Р°СЂ', price:50, rarity:26},
-  {id:'item_06', name:'Р Р°РєРµС‚Р°', price:70, rarity:20},
-  {id:'item_07', name:'РљСѓР±РѕРє', price:100, rarity:14},
-  {id:'item_08', name:'РљРѕР»СЊС†Рѕ', price:138, rarity:9},
-  {id:'item_09', name:'РђР»РјР°Р·', price:200, rarity:6},
-  {id:'item_10', name:'РљРѕСЂРѕРЅР°', price:300, rarity:3},
-  {id:'item_11', name:'Р”СЂР°РєРѕРЅ', price:500, rarity:1.4},
-  {id:'item_12', name:'Р›РµРіРµРЅРґР°', price:875, rarity:0.6}
+  {id:'stars_5', name:'5 звёзд', price:5, rarity:90, stars:true},
+  {id:'stars_10', name:'10 звёзд', price:10, rarity:70, stars:true},
+  {id:'stars_20', name:'20 звёзд', price:20, rarity:55, stars:true},
+  {id:'item_01', name:'Плюшевый мишка', price:15, rarity:60},
+  {id:'item_02', name:'Сердце', price:22, rarity:50},
+  {id:'item_03', name:'Кофе', price:30, rarity:40},
+  {id:'item_04', name:'Носки', price:38, rarity:34},
+  {id:'item_05', name:'Снежный шар', price:50, rarity:26},
+  {id:'item_06', name:'Ракета', price:70, rarity:20},
+  {id:'item_07', name:'Кубок', price:100, rarity:14},
+  {id:'item_08', name:'Кольцо', price:138, rarity:9},
+  {id:'item_09', name:'Алмаз', price:200, rarity:6},
+  {id:'item_10', name:'Корона', price:300, rarity:3},
+  {id:'item_11', name:'Дракон', price:500, rarity:1.4},
+  {id:'item_12', name:'Легенда', price:875, rarity:0.6}
 ];
 const FALLBACK_CASES = [
-  {id:'rgb_capsule_case', name:'RGB Capsule Case', price:25, badge:'РќРѕРІС‹Р№', badgeType:'new', isNew:true, pool:['stars_20','item_01','item_02','item_04','item_05','item_08']},
+  {id:'rgb_capsule_case', name:'RGB Capsule Case', price:25, badge:'Новый', badgeType:'new', isNew:true, pool:['stars_20','item_01','item_02','item_04','item_05','item_08']},
   {id:'star_case', name:'Star Case', price:5, isNew:false, pool:['stars_5','stars_10','item_01']},
   {id:'lite_case', name:'Lite Case', price:10, isNew:false, pool:['stars_10','stars_20','item_01','item_02']},
   {id:'regular_case', name:'Regular Case', price:35, isNew:false, pool:['stars_20','item_01','item_02','item_03','item_04']},
@@ -65,19 +65,19 @@ const FALLBACK_CASES = [
 let ITEMS = FALLBACK_ITEMS.slice();
 let CASES = FALLBACK_CASES.slice();
 
-const SORTS = ['Р›РёРјРёС‚РёСЂРѕРІР°РЅРЅС‹Рµ','РЎРЅР°С‡Р°Р»Р° РґРµС€С‘РІС‹Рµ','РЎРЅР°С‡Р°Р»Р° РґРѕСЂРѕРіРёРµ','РќРѕРІРёРЅРєРё'];
+const SORTS = ['Лимитированные','Сначала дешёвые','Сначала дорогие','Новинки'];
 const AVA = 'assets/ui/avatar.png';
 
 const BLANK = {stars:0, earned:0, tickets:0, rank:0, inventory:[], history:[], tasks:{}, caseOpens:0, crashPlays:0, dailyClaimedAt:0, referrals:0};
 let state = Object.assign({}, BLANK);
 let ui = {tab:'home', sort:0};
-let user = {id:0, name:'РРіСЂРѕРє', photo:AVA};
+let user = {id:0, name:'Игрок', photo:AVA};
 let online = false;
 let live = [];
 let topList = [];
 let srvOffset = 0;
 
-/* ---------------- СѓС‚РёР»РёС‚С‹ ---------------- */
+/* ---------------- утилиты ---------------- */
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -102,8 +102,8 @@ function loadLocal(){
   try { return Object.assign({}, BLANK, JSON.parse(localStorage.getItem('easygift_local') || '{}')); }
   catch(e){ return Object.assign({}, BLANK); }
 }
-/* Р›РѕРєР°Р»СЊРЅРѕ С…СЂР°РЅРёРј СЃРѕСЃС‚РѕСЏРЅРёРµ РўРћР›Р¬РљРћ РІ РѕС„Р»Р°Р№РЅРµ. РљРѕРіРґР° Р±СЌРєРµРЅРґ РїРѕРґРєР»СЋС‡С‘РЅ,
-   РµРґРёРЅСЃС‚РІРµРЅРЅС‹Р№ РёСЃС‚РѕС‡РЅРёРє РїСЂР°РІРґС‹ вЂ” Р±Р°Р·Р° РЅР° СЃРµСЂРІРµСЂРµ (РЅР°РєСЂСѓС‚РёС‚СЊ РЅРµР»СЊР·СЏ). */
+/* Локально храним состояние ТОЛЬКО в офлайне. Когда бэкенд подключён,
+   единственный источник правды — база на сервере (накрутить нельзя). */
 function persist(){ if (!online){ try { localStorage.setItem('easygift_local', JSON.stringify(state)); } catch(e){} } }
 function pushLocal(type, text, value){
   state.history.unshift({type:type, text:text, value:value, date:Date.now()});
@@ -111,20 +111,20 @@ function pushLocal(type, text, value){
 }
 
 const ERRORS = {
-  no_stars:'РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ Р·РІС‘Р·Рґ',
-  auth:'Telegram РЅРµ РїРѕРґС‚РІРµСЂРґРёР» РІС…РѕРґ, РїРµСЂРµР·Р°РїСѓСЃС‚Рё РїСЂРёР»РѕР¶РµРЅРёРµ',
-  closed:'РЎС‚Р°РІРєРё РЅР° СЌС‚РѕС‚ СЂР°СѓРЅРґ Р·Р°РєСЂС‹С‚С‹',
-  already:'РЈР¶Рµ СЃРґРµР»Р°РЅРѕ',
-  too_late:'РџРѕР·РґРЅРѕ, СЂР°СѓРЅРґ СѓР¶Рµ Р·Р°РєРѕРЅС‡РёР»СЃСЏ',
-  no_item:'РџСЂРµРґРјРµС‚Р° Р±РѕР»СЊС€Рµ РЅРµС‚ РІ РёРЅРІРµРЅС‚Р°СЂРµ',
-  no_game:'РџР°СЂС‚РёСЏ РЅРµ РЅР°Р№РґРµРЅР°',
-  no_bot:'РџСЂРѕРІРµСЂРєР° РїРѕРґРїРёСЃРєРё РЅРµ РЅР°СЃС‚СЂРѕРµРЅР° РЅР° СЃРµСЂРІРµСЂРµ',
-  check_failed:'РќРµ СѓРґР°Р»РѕСЃСЊ РїСЂРѕРІРµСЂРёС‚СЊ РїРѕРґРїРёСЃРєСѓ, РїРѕРїСЂРѕР±СѓР№ РїРѕР·Р¶Рµ',
-  offline:'РЎРµСЂРІРµСЂ РЅРµРґРѕСЃС‚СѓРїРµРЅ'
+  no_stars:'Недостаточно звёзд',
+  auth:'Telegram не подтвердил вход, перезапусти приложение',
+  closed:'Ставки на этот раунд закрыты',
+  already:'Уже сделано',
+  too_late:'Поздно, раунд уже закончился',
+  no_item:'Предмета больше нет в инвентаре',
+  no_game:'Партия не найдена',
+  no_bot:'Проверка подписки не настроена на сервере',
+  check_failed:'Не удалось проверить подписку, попробуй позже',
+  offline:'Сервер недоступен'
 };
 function errText(e){
   const code = e && e.code ? e.code : 'offline';
-  return ERRORS[code] || 'Р§С‚Рѕ-С‚Рѕ РїРѕС€Р»Рѕ РЅРµ С‚Р°Рє';
+  return ERRORS[code] || 'Что-то пошло не так';
 }
 
 async function api(path, body){
@@ -152,7 +152,7 @@ function paintBalance(){
   const bal = document.getElementById('bal');
   if (bal) bal.textContent = state.stars;
   const sub = document.getElementById('topsub');
-  if (sub) sub.textContent = state.earned + ' Р·РІС‘Р·Рґ Р·Р°СЂР°Р±РѕС‚Р°РЅРѕ';
+  if (sub) sub.textContent = state.earned + ' звёзд заработано';
 }
 
 function toast(text){
@@ -163,17 +163,17 @@ function toast(text){
   setTimeout(function(){ el.classList.remove('show'); setTimeout(function(){ root.innerHTML=''; }, 220); }, 1800);
 }
 
-/* ---------------- РєР°СЂС‚РёРЅРєРё ----------------
-   Р›СЋР±Р°СЏ РєР°СЂС‚РёРЅРєР° Р¶РёРІС‘С‚ РІРЅСѓС‚СЂРё .imgbox вЂ” РєРІР°РґСЂР°С‚РЅР°СЏ РїР»РёС‚РєР°. РљРµР№СЃС‹
-   Р·Р°РїРѕР»РЅСЏСЋС‚ РµС‘ С†РµР»РёРєРѕРј (.fill => object-fit:cover), РїСЂРёР·С‹ РІРїРёСЃС‹РІР°СЋС‚СЃСЏ
-   Р±РµР· РѕР±СЂРµР·РєРё. Р Р°Р·РјРµСЂ РёСЃС…РѕРґРЅРёРєР° РЅРµ РІР°Р¶РµРЅ: СЃРј. ASSETS.md.            */
+/* ---------------- картинки ----------------
+   Любая картинка живёт внутри .imgbox — квадратная плитка. Кейсы
+   заполняют её целиком (.fill => object-fit:cover), призы вписываются
+   без обрезки. Размер исходника не важен: см. ASSETS.md.            */
 function imgTag(src, alt){
   return '<img src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" onerror="phFail(this)">';
 }
 function phFail(el){
   const d = document.createElement('div');
   d.className = 'ph';
-  d.textContent = 'РЅРµС‚ РєР°СЂС‚РёРЅРєРё';
+  d.textContent = 'нет картинки';
   el.replaceWith(d);
 }
 window.phFail = phFail;
@@ -192,7 +192,7 @@ function topbar(){
   return '<div class="topbar">'
     + '<img class="avatar" src="' + esc(user.photo) + '" alt="" onerror="this.src=\'' + AVA + '\'">'
     + '<div class="topinfo"><div class="topname">' + esc(user.name) + '</div>'
-    + '<div class="topsub" id="topsub">' + state.earned + ' Р·РІС‘Р·Рґ Р·Р°СЂР°Р±РѕС‚Р°РЅРѕ</div></div>'
+    + '<div class="topsub" id="topsub">' + state.earned + ' звёзд заработано</div></div>'
     + '<div class="balance">' + STAR + '<span id="bal">' + state.stars + '</span></div>'
     + '<button class="addbtn" onclick="topUp()">+</button>'
     + '</div>';
@@ -200,22 +200,22 @@ function topbar(){
 
 function offlineNote(){
   if (online) return '';
-  return '<div class="offline">РћС„Р»Р°Р№РЅ-СЂРµР¶РёРј: РґР°РЅРЅС‹Рµ С‚РѕР»СЊРєРѕ РЅР° СЌС‚РѕРј СѓСЃС‚СЂРѕР№СЃС‚РІРµ. '
-    + 'РџРѕРґРєР»СЋС‡Рё Р±СЌРєРµРЅРґ (server.py) вЂ” Рё Р±Р°Р»Р°РЅСЃ, СЂРµР№С‚РёРЅРі, LIVE Рё РљСЂР°С€ СЃС‚Р°РЅСѓС‚ РѕР±С‰РёРјРё РґР»СЏ РІСЃРµС… РёРіСЂРѕРєРѕРІ.</div>';
+  return '<div class="offline">Офлайн-режим: данные только на этом устройстве. '
+    + 'Подключи бэкенд (server.py) — и баланс, рейтинг, LIVE и Краш станут общими для всех игроков.</div>';
 }
 
-/* ================= Р“Р›РђР’РќРђРЇ ================= */
-/* LIVE-Р»РµРЅС‚Р°: СЂРµР°Р»СЊРЅС‹Рµ РїРѕСЃР»РµРґРЅРёРµ РґСЂРѕРїС‹ СЂРµР°Р»СЊРЅС‹С… РёРіСЂРѕРєРѕРІ РёР· Р±Р°Р·С‹.
-   Р Р°РЅСЊС€Рµ Р·РґРµСЃСЊ Р»РµР¶Р°Р»Рё СЃС‚Р°С‚РёС‡РЅС‹Рµ РєР°СЂС‚РёРЅРєРё live_1..live_8. */
+/* ================= ГЛАВНАЯ ================= */
+/* LIVE-лента: реальные последние дропы реальных игроков из базы.
+   Раньше здесь лежали статичные картинки live_1..live_8. */
 function livestrip(){
   let body;
   if (live.length){
     body = live.map(function(d){
       const it = itemById(d.item_id);
-      return '<div class="liveitem" title="' + esc(d.name + ' вЂ” ' + it.name) + '">' + prizeBox(it) + '</div>';
+      return '<div class="liveitem" title="' + esc(d.name + ' — ' + it.name) + '">' + prizeBox(it) + '</div>';
     }).join('');
   } else {
-    body = '<div class="liveempty">' + (online ? 'РџРѕРєР° РЅРёРєС‚Рѕ РЅРµ РѕС‚РєСЂС‹РІР°Р» РєРµР№СЃС‹' : 'Р›РµРЅС‚Р° РїРѕСЏРІРёС‚СЃСЏ РїРѕСЃР»Рµ РїРѕРґРєР»СЋС‡РµРЅРёСЏ СЃРµСЂРІРµСЂР°') + '</div>';
+    body = '<div class="liveempty">' + (online ? 'Пока никто не открывал кейсы' : 'Лента появится после подключения сервера') + '</div>';
   }
   return '<div class="live"><div class="livelabel"><div class="livedot"></div><span>LIVE</span></div>'
     + '<div class="livestrip">' + body + '</div></div>';
@@ -223,8 +223,8 @@ function livestrip(){
 
 function sortbar(){
   return '<div class="sort" onclick="nextSort()">'
-    + '<div><div class="sortlabel">РЎРѕСЂС‚РёСЂРѕРІРєР°</div><div class="sortvalue">' + SORTS[ui.sort] + '</div></div>'
-    + '<div class="sortarrows"><div>в–І</div><div>в–ј</div></div></div>';
+    + '<div><div class="sortlabel">Сортировка</div><div class="sortvalue">' + SORTS[ui.sort] + '</div></div>'
+    + '<div class="sortarrows"><div>▲</div><div>▼</div></div></div>';
 }
 function nextSort(){ ui.sort = (ui.sort + 1) % SORTS.length; hap('sel'); saveUi(); render(); }
 
@@ -250,13 +250,13 @@ function viewHome(){
     + '<div class="grid">' + sortedCases().map(caseCard).join('') + '</div>';
 }
 
-/* ================= Р—РђР”РђРќРРЇ ================= */
+/* ================= ЗАДАНИЯ ================= */
 const TASKS = [
-  {id:'sub', ico:'рџ“ў', name:'РџРѕРґРїРёСЃР°С‚СЊСЃСЏ РЅР° РєР°РЅР°Р»', reward:5, kind:'server'},
-  {id:'invite', ico:'рџ‘Ґ', name:'РџСЂРёРіР»Р°СЃРёС‚СЊ РґСЂСѓРіР°', reward:13, kind:'server'},
-  {id:'open3', ico:'рџЋЃ', name:'РћС‚РєСЂС‹С‚СЊ 3 РєРµР№СЃР°', reward:8, kind:'auto'},
-  {id:'crash', ico:'рџљЂ', name:'РЎС‹РіСЂР°С‚СЊ РІ РљСЂР°С€', reward:5, kind:'auto'},
-  {id:'daily', ico:'рџ—“', name:'Р•Р¶РµРґРЅРµРІРЅС‹Р№ РІС…РѕРґ', reward:3, kind:'daily'}
+  {id:'sub', ico:'📢', name:'Подписаться на канал', reward:5, kind:'server'},
+  {id:'invite', ico:'👥', name:'Пригласить друга', reward:13, kind:'server'},
+  {id:'open3', ico:'🎁', name:'Открыть 3 кейса', reward:8, kind:'auto'},
+  {id:'crash', ico:'🚀', name:'Сыграть в Краш', reward:5, kind:'auto'},
+  {id:'daily', ico:'🗓', name:'Ежедневный вход', reward:3, kind:'daily'}
 ];
 
 function isDailyAvailable(){
@@ -264,25 +264,25 @@ function isDailyAvailable(){
   return new Date(state.dailyClaimedAt).toDateString() !== new Date().toDateString();
 }
 function taskProgress(t){
-  if (t.id === 'open3') return Math.min(state.caseOpens || 0, 3) + '/3 РєРµР№СЃРѕРІ РѕС‚РєСЂС‹С‚Рѕ';
-  if (t.id === 'invite') return (state.referrals || 0) + ' РґСЂСѓР·РµР№ РїСЂРёС€Р»Рѕ РїРѕ СЃСЃС‹Р»РєРµ';
+  if (t.id === 'open3') return Math.min(state.caseOpens || 0, 3) + '/3 кейсов открыто';
+  if (t.id === 'invite') return (state.referrals || 0) + ' друзей пришло по ссылке';
   return '';
 }
 
 function viewTasks(){
-  let s = topbar() + offlineNote() + '<div class="h2">Р—Р°РґР°РЅРёСЏ</div>';
+  let s = topbar() + offlineNote() + '<div class="h2">Задания</div>';
   TASKS.forEach(function(t){
     const done = t.kind === 'daily' ? !isDailyAvailable() : !!state.tasks[t.id];
     const prog = taskProgress(t);
-    let label = 'Р’С‹РїРѕР»РЅРёС‚СЊ', cls = '', onclick = '', disabled = false;
-    if (done){ label = 'Р“РѕС‚РѕРІРѕ'; cls = 'done'; disabled = true; }
-    else if (t.kind === 'auto'){ label = 'РђРІС‚Рѕ'; cls = 'done'; disabled = true; }
-    else if (t.kind === 'daily'){ label = 'Р—Р°Р±СЂР°С‚СЊ'; onclick = 'claimDaily()'; }
-    else if (t.id === 'sub'){ label = 'РџСЂРѕРІРµСЂРёС‚СЊ'; onclick = 'checkSub()'; }
-    else { label = 'РџСЂРёРіР»Р°СЃРёС‚СЊ'; onclick = 'inviteFriend()'; }
+    let label = 'Выполнить', cls = '', onclick = '', disabled = false;
+    if (done){ label = 'Готово'; cls = 'done'; disabled = true; }
+    else if (t.kind === 'auto'){ label = 'Авто'; cls = 'done'; disabled = true; }
+    else if (t.kind === 'daily'){ label = 'Забрать'; onclick = 'claimDaily()'; }
+    else if (t.id === 'sub'){ label = 'Проверить'; onclick = 'checkSub()'; }
+    else { label = 'Пригласить'; onclick = 'inviteFriend()'; }
     s += '<div class="task"><div class="taskico">' + t.ico + '</div>'
       + '<div style="flex:1"><div class="taskname">' + esc(t.name) + '</div>'
-      + '<div class="taskrew">+' + t.reward + ' Р·РІС‘Р·Рґ</div>'
+      + '<div class="taskrew">+' + t.reward + ' звёзд</div>'
       + (prog ? '<div class="muted">' + esc(prog) + '</div>' : '') + '</div>'
       + '<button class="taskbtn ' + cls + '" ' + (onclick ? 'onclick="' + onclick + '"' : '')
       + (disabled ? ' disabled' : '') + '>' + label + '</button></div>';
@@ -299,53 +299,53 @@ async function claimDaily(){
   } else {
     state.dailyClaimedAt = Date.now();
     state.stars += reward; state.earned += reward;
-    pushLocal('task', 'Р•Р¶РµРґРЅРµРІРЅР°СЏ РЅР°РіСЂР°РґР°', '+' + reward);
+    pushLocal('task', 'Ежедневная награда', '+' + reward);
     persist();
   }
-  notify('success'); render(); toast('РќР°РіСЂР°РґР° РїРѕР»СѓС‡РµРЅР°: +' + reward);
+  notify('success'); render(); toast('Награда получена: +' + reward);
 }
 
-/* РџРѕРґРїРёСЃРєСѓ С‡РµСЃС‚РЅРѕ РїСЂРѕРІРµСЂСЏРµС‚ С‚РѕР»СЊРєРѕ СЃРµСЂРІРµСЂ С‡РµСЂРµР· Bot API (getChatMember).
-   РР· Р±СЂР°СѓР·РµСЂР° СЌС‚Рѕ РЅРµРІРѕР·РјРѕР¶РЅРѕ вЂ” Сѓ РєР»РёРµРЅС‚Р° РЅРµС‚ РґРѕСЃС‚СѓРїР° Рє С‚РѕРєРµРЅСѓ Р±РѕС‚Р°. */
+/* Подписку честно проверяет только сервер через Bot API (getChatMember).
+   Из браузера это невозможно — у клиента нет доступа к токену бота. */
 async function checkSub(){
   if (state.tasks.sub) return;
   const link = 'https://t.me/' + CHANNEL_USERNAME;
   if (!online){
     if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
-    toast('РџСЂРѕРІРµСЂРєР° РїРѕРґРїРёСЃРєРё СЂР°Р±РѕС‚Р°РµС‚ С‚РѕР»СЊРєРѕ СЃ СЃРµСЂРІРµСЂРѕРј');
+    toast('Проверка подписки работает только с сервером');
     return;
   }
-  toast('РџСЂРѕРІРµСЂСЏСЋ РїРѕРґРїРёСЃРєСѓ...');
+  toast('Проверяю подписку...');
   try {
     const d = await api('/api/task/sub');
     applyState(d.state);
-    if (d.subscribed){ notify('success'); render(); toast(d.granted ? 'РќР°РіСЂР°РґР° РїРѕР»СѓС‡РµРЅР°' : 'РџРѕРґРїРёСЃРєР° РїРѕРґС‚РІРµСЂР¶РґРµРЅР°'); }
+    if (d.subscribed){ notify('success'); render(); toast(d.granted ? 'Награда получена' : 'Подписка подтверждена'); }
     else {
       if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
-      toast('РџРѕРґРїРёСЃРєР° РЅРµ РЅР°Р№РґРµРЅР°. РџРѕРґРїРёС€РёСЃСЊ Рё РЅР°Р¶РјРё РµС‰С‘ СЂР°Р·');
+      toast('Подписка не найдена. Подпишись и нажми ещё раз');
     }
   } catch(e){ toast(errText(e)); }
 }
 
-/* Р РµС„РµСЂР°Р» СЃС‡РёС‚Р°РµС‚ Р±РѕС‚: /start ref_<id> РїРёС€РµС‚ СЃРІСЏР·РєСѓ РІ С‚Сѓ Р¶Рµ Р±Р°Р·Сѓ,
-   РЅР°РіСЂР°РґР° РїСЂРёС…РѕРґРёС‚ СЃ СЃРµСЂРІРµСЂР°, Р° РЅРµ РЅР°С‡РёСЃР»СЏРµС‚СЃСЏ РїРѕ РєР»РёРєСѓ РІ РєР»РёРµРЅС‚Рµ. */
+/* Реферал считает бот: /start ref_<id> пишет связку в ту же базу,
+   награда приходит с сервера, а не начисляется по клику в клиенте. */
 function inviteFriend(){
   const uid = user.id || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : '');
   const link = 'https://t.me/' + BOT_USERNAME + '?start=ref_' + uid;
   if (tg && tg.switchInlineQuery){
-    tg.switchInlineQuery('Р—Р°Р±РёСЂР°Р№ РїРѕРґР°СЂРєРё РІ Easy Gift: ' + link, ['users','groups']);
+    tg.switchInlineQuery('Забирай подарки в Easy Gift: ' + link, ['users','groups']);
   } else if (navigator.share){
-    navigator.share({title:'Easy Gift', text:'Р—Р°Р±РёСЂР°Р№ РїРѕРґР°СЂРєРё РІ Easy Gift', url:link});
+    navigator.share({title:'Easy Gift', text:'Забирай подарки в Easy Gift', url:link});
   } else {
     if (navigator.clipboard) navigator.clipboard.writeText(link);
-    toast('РЎСЃС‹Р»РєР° СЃРєРѕРїРёСЂРѕРІР°РЅР°');
+    toast('Ссылка скопирована');
   }
 }
 
-/* ================= РљР РђРЁ =================
-   РЎ СЃРµСЂРІРµСЂРѕРј: РѕРґРёРЅ РѕР±С‰РёР№ СЂР°СѓРЅРґ РґР»СЏ РІСЃРµС…, РІ СЃРїРёСЃРєРµ вЂ” СЂРµР°Р»СЊРЅС‹Рµ РёРіСЂРѕРєРё,
-   РєРѕС‚РѕСЂС‹Рµ СЂРµР°Р»СЊРЅРѕ РїРѕСЃС‚Р°РІРёР»Рё. РўРѕС‡РєР° РєСЂР°С…Р° РіРµРЅРµСЂРёСЂСѓРµС‚СЃСЏ РЅР° СЃРµСЂРІРµСЂРµ.
-   Р‘РµР· СЃРµСЂРІРµСЂР°: РѕРґРёРЅРѕС‡РЅР°СЏ РёРіСЂР°, РЅРёРєР°РєРёС… РІС‹РґСѓРјР°РЅРЅС‹С… СЃРѕРїРµСЂРЅРёРєРѕРІ. */
+/* ================= КРАШ =================
+   С сервером: один общий раунд для всех, в списке — реальные игроки,
+   которые реально поставили. Точка краха генерируется на сервере.
+   Без сервера: одиночная игра, никаких выдуманных соперников. */
 let cr = {phase:'idle', round:0, mult:1, point:null, players:[], bet:10,
           startedAt:0, phaseEnds:0, growth:0.18, poll:null, raf:null, busy:false};
 let localCrash = {running:false, mult:1, point:1, timer:null};
@@ -353,45 +353,45 @@ let localCrash = {running:false, mult:1, point:1, timer:null};
 function myCrashBet(){ return cr.players.find(function(p){ return p.id === user.id; }) || null; }
 
 function crashPhaseText(){
-  if (!online) return localCrash.running ? 'Р—Р°Р±РёСЂР°Р№, РїРѕРєР° РЅРµ СЂРІР°РЅСѓР»Рѕ' : 'РћС„Р»Р°Р№РЅ-СЂРµР¶РёРј: РёРіСЂР° С‚РѕР»СЊРєРѕ РїСЂРѕС‚РёРІ СЃРµСЂРІРµСЂР°';
+  if (!online) return localCrash.running ? 'Забирай, пока не рвануло' : 'Офлайн-режим: игра только против сервера';
   const left = Math.max(0, Math.ceil((cr.phaseEnds - srvNow()) / 1000));
-  if (cr.phase === 'betting') return 'РџСЂРёС‘Рј СЃС‚Р°РІРѕРє: ' + left + ' СЃ';
-  if (cr.phase === 'running') return 'Р Р°СѓРЅРґ #' + cr.round + ' РёРґС‘С‚';
-  if (cr.phase === 'crashed') return 'РљСЂР°С… РЅР° ' + (cr.point || cr.mult).toFixed(2) + 'x';
-  return 'РџРѕРґРєР»СЋС‡Р°СЋСЃСЊ Рє СЂР°СѓРЅРґСѓ...';
+  if (cr.phase === 'betting') return 'Приём ставок: ' + left + ' с';
+  if (cr.phase === 'running') return 'Раунд #' + cr.round + ' идёт';
+  if (cr.phase === 'crashed') return 'Крах на ' + (cr.point || cr.mult).toFixed(2) + 'x';
+  return 'Подключаюсь к раунду...';
 }
 
 function crashPlayersHtml(){
-  if (!online) return '<div class="muted">РЎРїРёСЃРѕРє РёРіСЂРѕРєРѕРІ РїРѕСЏРІРёС‚СЃСЏ, РєРѕРіРґР° РїРѕРґРєР»СЋС‡РёС€СЊ СЃРµСЂРІРµСЂ: С‚РѕРіРґР° СЂР°СѓРЅРґ РѕР±С‰РёР№ РґР»СЏ РІСЃРµС….</div>';
-  if (!cr.players.length) return '<div class="muted">Р’ СЌС‚РѕРј СЂР°СѓРЅРґРµ СЃС‚Р°РІРѕРє РїРѕРєР° РЅРµС‚</div>';
+  if (!online) return '<div class="muted">Список игроков появится, когда подключишь сервер: тогда раунд общий для всех.</div>';
+  if (!cr.players.length) return '<div class="muted">В этом раунде ставок пока нет</div>';
   return cr.players.map(function(p){
-    let st = '<span class="muted">РІ РёРіСЂРµ</span>';
-    if (p.cash) st = '<span style="color:var(--green);font-weight:700">Г—' + p.cash.toFixed(2) + '</span>';
-    else if (p.bust) st = '<span style="color:var(--red);font-weight:700">РєСЂР°С…</span>';
+    let st = '<span class="muted">в игре</span>';
+    if (p.cash) st = '<span style="color:var(--green);font-weight:700">×' + p.cash.toFixed(2) + '</span>';
+    else if (p.bust) st = '<span style="color:var(--red);font-weight:700">крах</span>';
     return '<div class="crashplayer' + (p.id === user.id ? ' me' : '') + '">'
       + '<img class="pav" src="' + esc(p.photo || AVA) + '" alt="" onerror="this.src=\'' + AVA + '\'">'
       + '<span class="pname">' + esc(p.name) + '</span>'
-      + '<span class="muted">' + p.bet + 'в…</span>' + st + '</div>';
+      + '<span class="muted">' + p.bet + '★</span>' + st + '</div>';
   }).join('');
 }
 
 function crashActionHtml(){
   if (!online){
     return localCrash.running
-      ? '<button class="btn green" onclick="localCashout()">Р—Р°Р±СЂР°С‚СЊ ' + Math.floor(cr.bet * localCrash.mult) + '</button>'
-      : '<button class="btn" onclick="localStart()">РЎРґРµР»Р°С‚СЊ СЃС‚Р°РІРєСѓ</button>';
+      ? '<button class="btn green" onclick="localCashout()">Забрать ' + Math.floor(cr.bet * localCrash.mult) + '</button>'
+      : '<button class="btn" onclick="localStart()">Сделать ставку</button>';
   }
   const mine = myCrashBet();
   if (cr.phase === 'betting'){
     return mine
-      ? '<button class="btn sec" disabled>РЎС‚Р°РІРєР° РїСЂРёРЅСЏС‚Р°: ' + mine.bet + '</button>'
-      : '<button class="btn" onclick="crashBet()">РџРѕСЃС‚Р°РІРёС‚СЊ</button>';
+      ? '<button class="btn sec" disabled>Ставка принята: ' + mine.bet + '</button>'
+      : '<button class="btn" onclick="crashBet()">Поставить</button>';
   }
   if (cr.phase === 'running'){
-    if (mine && !mine.cash && !mine.bust) return '<button class="btn green" onclick="crashCashout()">Р—Р°Р±СЂР°С‚СЊ ' + Math.floor(mine.bet * cr.mult) + '</button>';
-    return '<button class="btn sec" disabled>' + (mine ? 'Р—Р°Р±СЂР°РЅРѕ Г—' + mine.cash.toFixed(2) : 'Р Р°СѓРЅРґ РёРґС‘С‚, Р¶РґРё СЃР»РµРґСѓСЋС‰РёР№') + '</button>';
+    if (mine && !mine.cash && !mine.bust) return '<button class="btn green" onclick="crashCashout()">Забрать ' + Math.floor(mine.bet * cr.mult) + '</button>';
+    return '<button class="btn sec" disabled>' + (mine ? 'Забрано ×' + mine.cash.toFixed(2) : 'Раунд идёт, жди следующий') + '</button>';
   }
-  return '<button class="btn sec" disabled>Р Р°СѓРЅРґ Р·Р°РІРµСЂС€С‘РЅ</button>';
+  return '<button class="btn sec" disabled>Раунд завершён</button>';
 }
 
 function viewCrash(){
@@ -405,7 +405,7 @@ function viewCrash(){
         return '<div class="chip' + (cr.bet === v ? ' on' : '') + '" onclick="setBet(' + v + ')">' + v + '</div>';
       }).join('') + '</div>'
     + '<div id="crashaction">' + crashActionHtml() + '</div>'
-    + '<div class="h2" style="margin-top:16px">РРіСЂРѕРєРё РІ СЂР°СѓРЅРґРµ</div>'
+    + '<div class="h2" style="margin-top:16px">Игроки в раунде</div>'
     + '<div id="crashplayers">' + crashPlayersHtml() + '</div>';
 }
 
@@ -416,7 +416,7 @@ function setBet(v){
   paintCrash();
 }
 
-/* РўРѕС‡РµС‡РЅР°СЏ РїРµСЂРµСЂРёСЃРѕРІРєР°: РїРѕР»РЅС‹Р№ render() СѓР±РёРІР°Р» Р±С‹ С„РѕРєСѓСЃ РІ РїРѕР»Рµ СЃС‚Р°РІРєРё */
+/* Точечная перерисовка: полный render() убивал бы фокус в поле ставки */
 function paintCrash(){
   if (ui.tab !== 'crash') return;
   const m = document.getElementById('crashmult');
@@ -453,7 +453,7 @@ async function pollCrash(){
   try { applyCrash(await api('/api/crash/state')); paintCrash(); } catch(e){}
 }
 
-/* РњРЅРѕР¶РёС‚РµР»СЊ РјРµР¶РґСѓ РѕРїСЂРѕСЃР°РјРё СЃС‡РёС‚Р°РµРј Р»РѕРєР°Р»СЊРЅРѕ РїРѕ С‚РѕР№ Р¶Рµ С„РѕСЂРјСѓР»Рµ, С‡С‚Рѕ РЅР° СЃРµСЂРІРµСЂРµ */
+/* Множитель между опросами считаем локально по той же формуле, что на сервере */
 function crashTick(){
   if (!online || ui.tab !== 'crash'){ cr.raf = null; return; }
   if (cr.phase === 'running'){
@@ -462,7 +462,7 @@ function crashTick(){
     if (m) m.textContent = cr.mult.toFixed(2) + 'x';
     const mine = myCrashBet();
     const btn = document.querySelector('#crashaction .btn.green');
-    if (btn && mine) btn.textContent = 'Р—Р°Р±СЂР°С‚СЊ ' + Math.floor(mine.bet * cr.mult);
+    if (btn && mine) btn.textContent = 'Забрать ' + Math.floor(mine.bet * cr.mult);
   } else if (cr.phase === 'betting'){
     const ph = document.getElementById('crashphase');
     if (ph) ph.textContent = crashPhaseText();
@@ -487,7 +487,7 @@ async function crashBet(){
   cr.busy = true;
   const bet = readBet('bet', cr.bet);
   cr.bet = bet;
-  try { applyCrash(await api('/api/crash/bet', {bet:bet})); toast('РЎС‚Р°РІРєР° РїСЂРёРЅСЏС‚Р°'); hap('medium'); }
+  try { applyCrash(await api('/api/crash/bet', {bet:bet})); toast('Ставка принята'); hap('medium'); }
   catch(e){ toast(errText(e)); }
   cr.busy = false; paintCrash();
 }
@@ -498,15 +498,15 @@ async function crashCashout(){
   try {
     const d = await api('/api/crash/cashout');
     applyCrash(d);
-    notify('success'); toast('Р—Р°Р±СЂР°РЅРѕ ' + d.win + ' РЅР° Г—' + d.mult.toFixed(2));
+    notify('success'); toast('Забрано ' + d.win + ' на ×' + d.mult.toFixed(2));
   } catch(e){ toast(errText(e)); }
   cr.busy = false; paintCrash();
 }
 
-/* --- РѕС„Р»Р°Р№РЅ-РєСЂР°С€: Р±РµР· СЃРѕРїРµСЂРЅРёРєРѕРІ, С‡РµСЃС‚РЅС‹Р№ Р»РѕРєР°Р»СЊРЅС‹Р№ СЂР°РЅРґРѕРј --- */
+/* --- офлайн-краш: без соперников, честный локальный рандом --- */
 function localStart(){
   const bet = readBet('bet', cr.bet);
-  if (bet > state.stars){ toast('РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ Р·РІС‘Р·Рґ'); return; }
+  if (bet > state.stars){ toast('Недостаточно звёзд'); return; }
   cr.bet = bet; state.stars -= bet; persist(); paintBalance();
   localCrash.running = true; localCrash.mult = 1;
   localCrash.point = Math.max(1.01, 0.96 / (1 - Math.random()));
@@ -517,9 +517,9 @@ function localStart(){
       clearInterval(localCrash.timer);
       localCrash.running = false;
       localCrash.mult = localCrash.point;
-      pushLocal('crash', 'РљСЂР°С€ x' + localCrash.point.toFixed(2), '-' + cr.bet);
+      pushLocal('crash', 'Краш x' + localCrash.point.toFixed(2), '-' + cr.bet);
       persist(); notify('error'); paintCrash();
-      toast('РљСЂР°С… РЅР° ' + localCrash.point.toFixed(2) + 'x');
+      toast('Крах на ' + localCrash.point.toFixed(2) + 'x');
       return;
     }
     paintCrash();
@@ -531,40 +531,40 @@ function localCashout(){
   localCrash.running = false;
   const win = Math.floor(cr.bet * localCrash.mult);
   state.stars += win; state.earned += Math.max(0, win - cr.bet);
-  pushLocal('crash', 'РљСЂР°С€ x' + localCrash.mult.toFixed(2) + ': Р·Р°Р±СЂР°РЅРѕ', '+' + win);
+  pushLocal('crash', 'Краш x' + localCrash.mult.toFixed(2) + ': забрано', '+' + win);
   persist(); notify('success'); paintCrash(); paintBalance();
-  toast('Р—Р°Р±СЂР°РЅРѕ ' + win);
+  toast('Забрано ' + win);
 }
 
 
-/* ================= РњРћРќР•РўРљРђ (PVP) =================
-   Р“Р›РђР’РќРћР• РРЎРџР РђР’Р›Р•РќРР•: РјРѕРЅРµС‚Р° РѕРґРЅР°, Сѓ РЅРµС‘ Р РћР’РќРћ РґРІРµ РіСЂР°РЅРё вЂ”
-   .coinface.heads (РѕСЂС‘Р») Рё .coinface.tails (СЂРµС€РєР°, РїРѕРІС‘СЂРЅСѓС‚Р° РЅР° 180В°).
-   Р’С‹Р±РѕСЂ СЃС‚РѕСЂРѕРЅС‹ РёРіСЂРѕРєРѕРј Р±РѕР»СЊС€Рµ РќР• РїРѕРґРјРµРЅСЏРµС‚ РѕР±Рµ РіСЂР°РЅРё: РѕРЅ С‚РѕР»СЊРєРѕ
-   РїРѕРґСЃРІРµС‡РёРІР°РµС‚ РєРЅРѕРїРєСѓ. Р РµР·СѓР»СЊС‚Р°С‚ СЂР°СѓРЅРґР° РєСЂСѓС‚РёС‚ РјРѕРЅРµС‚Сѓ Рё РѕСЃС‚Р°РІР»СЏРµС‚ РµС‘
-   РІ РїРѕР»РѕР¶РµРЅРёРё heads (0В°) РёР»Рё tails (180В°). РЎР°Рј СЂРµР·СѓР»СЊС‚Р°С‚ СЂРµС€Р°РµС‚ СЃРµСЂРІРµСЂ. */
+/* ================= МОНЕТКА (PVP) =================
+   ГЛАВНОЕ ИСПРАВЛЕНИЕ: монета одна, у неё РОВНО две грани —
+   .coinface.heads (орёл) и .coinface.tails (решка, повёрнута на 180°).
+   Выбор стороны игроком больше НЕ подменяет обе грани: он только
+   подсвечивает кнопку. Результат раунда крутит монету и оставляет её
+   в положении heads (0°) или tails (180°). Сам результат решает сервер. */
 let coin = {side:'heads', bet:10, spinning:false, result:null, turns:0, busy:false};
 
 function coinHtml(){
   const deg = coin.turns * 360 + (coin.result === 'tails' ? 180 : 0);
   return '<div class="coinwrap" id="coinwrap">'
     + '<div class="coininner" id="coininner" style="transform:rotateY(' + deg + 'deg)">'
-    + '<div class="coinface heads"><span class="coinico">рџ¦…</span><span class="coinlabel">РћР РЃР›</span></div>'
-    + '<div class="coinface tails"><span class="coinico">рџ’«</span><span class="coinlabel">Р Р•РЁРљРђ</span></div>'
+    + '<div class="coinface heads"><span class="coinico">🦅</span><span class="coinlabel">ОРЁЛ</span></div>'
+    + '<div class="coinface tails"><span class="coinico">💫</span><span class="coinlabel">РЕШКА</span></div>'
     + '</div></div>';
 }
 
 function viewPvp(){
   return topbar() + offlineNote()
-    + '<div class="h2">РњРѕРЅРµС‚РєР°</div>'
+    + '<div class="h2">Монетка</div>'
     + coinHtml()
     + '<div class="coinpick">'
-    + '<button class="' + (coin.side === 'heads' ? 'on' : '') + '" onclick="pickSide(\'heads\')"><span class="mini heads">рџ¦…</span>РћСЂС‘Р»</button>'
-    + '<button class="' + (coin.side === 'tails' ? 'on' : '') + '" onclick="pickSide(\'tails\')"><span class="mini tails">рџ’«</span>Р РµС€РєР°</button>'
+    + '<button class="' + (coin.side === 'heads' ? 'on' : '') + '" onclick="pickSide(\'heads\')"><span class="mini heads">🦅</span>Орёл</button>'
+    + '<button class="' + (coin.side === 'tails' ? 'on' : '') + '" onclick="pickSide(\'tails\')"><span class="mini tails">💫</span>Решка</button>'
     + '</div>'
     + '<div class="stake">' + STAR + '<input id="coinbet" type="number" min="1" value="' + coin.bet + '"></div>'
-    + '<button class="btn" onclick="flip()" ' + (coin.spinning ? 'disabled' : '') + '>Р‘СЂРѕСЃРёС‚СЊ РјРѕРЅРµС‚Сѓ</button>'
-    + '<div class="muted" style="text-align:center;margin-top:10px">РЁР°РЅСЃ 50/50, РїРѕР±РµРґР° СѓРґРІР°РёРІР°РµС‚ СЃС‚Р°РІРєСѓ</div>';
+    + '<button class="btn" onclick="flip()" ' + (coin.spinning ? 'disabled' : '') + '>Бросить монету</button>'
+    + '<div class="muted" style="text-align:center;margin-top:10px">Шанс 50/50, победа удваивает ставку</div>';
 }
 
 function pickSide(s){ coin.side = s; hap('sel'); render(); }
@@ -584,7 +584,7 @@ async function flip(){
   if (coin.spinning || coin.busy) return;
   const bet = readBet('coinbet', coin.bet);
   coin.bet = bet;
-  if (!online && bet > state.stars){ toast('РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ Р·РІС‘Р·Рґ'); return; }
+  if (!online && bet > state.stars){ toast('Недостаточно звёзд'); return; }
   coin.busy = true;
   let result, win;
   if (online){
@@ -596,8 +596,8 @@ async function flip(){
     state.stars -= bet; paintBalance();
     result = Math.random() < 0.5 ? 'heads' : 'tails';
     win = result === coin.side ? bet * 2 : 0;
-    if (win){ state.stars += win; state.earned += bet; pushLocal('pvp', 'РњРѕРЅРµС‚РєР°: РїРѕР±РµРґР°', '+' + win); }
-    else pushLocal('pvp', 'РњРѕРЅРµС‚РєР°: РїРѕСЂР°Р¶РµРЅРёРµ', '-' + bet);
+    if (win){ state.stars += win; state.earned += bet; pushLocal('pvp', 'Монетка: победа', '+' + win); }
+    else pushLocal('pvp', 'Монетка: поражение', '-' + bet);
     persist();
   }
   coin.spinning = true;
@@ -606,37 +606,37 @@ async function flip(){
   setTimeout(function(){
     coin.spinning = false; coin.busy = false;
     paintBalance(); render();
-    if (win){ notify('success'); toast('Р’С‹РїР°Р» ' + (result === 'heads' ? 'РѕСЂС‘Р»' : 'СЂРµС€РєР°') + ', +' + win); }
-    else { notify('error'); toast('Р’С‹РїР°Р» ' + (result === 'heads' ? 'РѕСЂС‘Р»' : 'СЂРµС€РєР°') + ', РјРёРЅСѓСЃ ' + coin.bet); }
+    if (win){ notify('success'); toast('Выпал ' + (result === 'heads' ? 'орёл' : 'решка') + ', +' + win); }
+    else { notify('error'); toast('Выпал ' + (result === 'heads' ? 'орёл' : 'решка') + ', минус ' + coin.bet); }
   }, 2250);
 }
 
-/* ================= Р Р•Р–РРњР«: РјРёРЅС‹ + Р°РїРіСЂРµР№Рґ =================
-   РЎ СЃРµСЂРІРµСЂРѕРј СЂР°СЃРїРѕР»РѕР¶РµРЅРёРµ Р±РѕРјР± РєР»РёРµРЅС‚Сѓ РЅРµ РѕС‚РґР°С‘С‚СЃСЏ РґРѕ РєРѕРЅС†Р° РїР°СЂС‚РёРё,
-   РїРѕСЌС‚РѕРјСѓ РїРѕРґСЃРјРѕС‚СЂРµС‚СЊ РёС… РІ DevTools РЅРµР»СЊР·СЏ. */
+/* ================= РЕЖИМЫ: мины + апгрейд =================
+   С сервером расположение бомб клиенту не отдаётся до конца партии,
+   поэтому подсмотреть их в DevTools нельзя. */
 let mines = {active:false, bet:10, opened:[], bombs:[], mult:1, finished:false, busy:false};
 
 function viewModes(){
   let cells = '';
   for (let i = 0; i < 25; i++){
     let cls = 'cell', txt = '';
-    if (mines.opened.indexOf(i) >= 0){ cls += ' open'; txt = 'рџ’Ћ'; }
-    if (mines.finished && mines.bombs.indexOf(i) >= 0){ cls += ' boom'; txt = 'рџ’Ј'; }
+    if (mines.opened.indexOf(i) >= 0){ cls += ' open'; txt = '💎'; }
+    if (mines.finished && mines.bombs.indexOf(i) >= 0){ cls += ' boom'; txt = '💣'; }
     cells += '<div class="' + cls + '" onclick="pick(' + i + ')">' + txt + '</div>';
   }
   return topbar() + offlineNote()
-    + '<div class="h2">Р РµР¶РёРјС‹</div>'
+    + '<div class="h2">Режимы</div>'
     + '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center">'
-    + '<div><div class="taskname">РњРёРЅС‹</div><div class="muted">3 Р±РѕРјР±С‹ РЅР° РїРѕР»Рµ 5x5</div></div>'
+    + '<div><div class="taskname">Мины</div><div class="muted">3 бомбы на поле 5x5</div></div>'
     + '<div class="pill">x' + mines.mult.toFixed(2) + '</div></div></div>'
     + '<div class="minesgrid-wrap"><div class="mines">' + cells + '</div></div>'
     + '<div class="stake">' + STAR + '<input id="minebet" type="number" min="1" value="' + mines.bet + '"></div>'
     + (mines.active
-        ? '<button class="btn green" onclick="minesCash()" ' + (mines.opened.length ? '' : 'disabled') + '>Р—Р°Р±СЂР°С‚СЊ ' + Math.floor(mines.bet * mines.mult) + '</button>'
-        : '<button class="btn" onclick="minesStart()">РќР°С‡Р°С‚СЊ РёРіСЂСѓ</button>')
-    + '<div class="panel" style="margin-top:16px"><div class="taskname">РђРїРіСЂРµР№Рґ</div>'
-    + '<div class="muted" style="margin:6px 0 12px 0">РЁР°РЅСЃ 40 РїСЂРѕС†РµРЅС‚РѕРІ СѓРґРІРѕРёС‚СЊ СЃС‚Р°РІРєСѓ</div>'
-    + '<button class="btn sec" onclick="upgrade()">РђРїРіСЂРµР№Рґ x2</button></div>';
+        ? '<button class="btn green" onclick="minesCash()" ' + (mines.opened.length ? '' : 'disabled') + '>Забрать ' + Math.floor(mines.bet * mines.mult) + '</button>'
+        : '<button class="btn" onclick="minesStart()">Начать игру</button>')
+    + '<div class="panel" style="margin-top:16px"><div class="taskname">Апгрейд</div>'
+    + '<div class="muted" style="margin:6px 0 12px 0">Шанс 40 процентов удвоить ставку</div>'
+    + '<button class="btn sec" onclick="upgrade()">Апгрейд x2</button></div>';
 }
 
 function minesMult(opened){
@@ -653,7 +653,7 @@ async function minesStart(){
     try { applyState((await api('/api/mines/start', {bet:bet})).state); }
     catch(e){ mines.busy = false; toast(errText(e)); return; }
   } else {
-    if (bet > state.stars){ mines.busy = false; toast('РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ Р·РІС‘Р·Рґ'); return; }
+    if (bet > state.stars){ mines.busy = false; toast('Недостаточно звёзд'); return; }
     state.stars -= bet; persist();
     mines.bombs = [];
     while (mines.bombs.length < 3){
@@ -675,7 +675,7 @@ async function pick(i){
       applyState(d.state);
       if (d.boom){
         mines.active = false; mines.finished = true; mines.bombs = d.bombs || [];
-        notify('error'); toast('Р‘РѕРјР±Р°, СЃС‚Р°РІРєР° СЃРіРѕСЂРµР»Р°');
+        notify('error'); toast('Бомба, ставка сгорела');
       } else {
         mines.opened = d.opened; mines.mult = d.mult; hap('light');
       }
@@ -683,8 +683,8 @@ async function pick(i){
   } else {
     if (mines.bombs.indexOf(i) >= 0){
       mines.active = false; mines.finished = true;
-      pushLocal('mines', 'РњРёРЅС‹: РІР·СЂС‹РІ', '-' + mines.bet);
-      persist(); notify('error'); toast('Р‘РѕРјР±Р°, СЃС‚Р°РІРєР° СЃРіРѕСЂРµР»Р°');
+      pushLocal('mines', 'Мины: взрыв', '-' + mines.bet);
+      persist(); notify('error'); toast('Бомба, ставка сгорела');
     } else {
       mines.opened.push(i);
       mines.mult = minesMult(mines.opened.length);
@@ -705,11 +705,11 @@ async function minesCash(){
     } catch(e){ mines.busy = false; toast(errText(e)); return; }
   } else {
     state.stars += win; state.earned += Math.max(0, win - mines.bet);
-    pushLocal('mines', 'РњРёРЅС‹ x' + mines.mult.toFixed(2), '+' + win);
+    pushLocal('mines', 'Мины x' + mines.mult.toFixed(2), '+' + win);
     persist();
   }
   mines.active = false; mines.finished = true; mines.busy = false;
-  notify('success'); render(); toast('Р—Р°Р±СЂР°РЅРѕ ' + win);
+  notify('success'); render(); toast('Забрано ' + win);
 }
 
 async function upgrade(){
@@ -719,21 +719,21 @@ async function upgrade(){
     try { const d = await api('/api/upgrade', {bet:bet}); applyState(d.state); success = d.success; }
     catch(e){ toast(errText(e)); return; }
   } else {
-    if (state.stars < bet){ toast('РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ Р·РІС‘Р·Рґ'); return; }
+    if (state.stars < bet){ toast('Недостаточно звёзд'); return; }
     state.stars -= bet;
     success = Math.random() < 0.4;
-    if (success){ state.stars += bet * 2; state.earned += bet; pushLocal('upgrade', 'РђРїРіСЂРµР№Рґ: СѓСЃРїРµС…', '+' + bet * 2); }
-    else pushLocal('upgrade', 'РђРїРіСЂРµР№Рґ: РїСЂРѕРІР°Р»', '-' + bet);
+    if (success){ state.stars += bet * 2; state.earned += bet; pushLocal('upgrade', 'Апгрейд: успех', '+' + bet * 2); }
+    else pushLocal('upgrade', 'Апгрейд: провал', '-' + bet);
     persist();
   }
   notify(success ? 'success' : 'error');
   render();
-  toast(success ? 'РђРїРіСЂРµР№Рґ СѓРґР°Р»СЃСЏ' : 'РђРїРіСЂРµР№Рґ РЅРµ СѓРґР°Р»СЃСЏ');
+  toast(success ? 'Апгрейд удался' : 'Апгрейд не удался');
 }
 
-/* ================= РџР РћР¤РР›Р¬ =================
-   Р РµР№С‚РёРЅРі вЂ” СЂРµР°Р»СЊРЅС‹Р№ С‚РѕРї РїРѕ Р·Р°СЂР°Р±РѕС‚Р°РЅРЅС‹Рј Р·РІС‘Р·РґР°Рј РёР· Р±Р°Р·С‹.
-   Р—Р°С…Р°СЂРґРєРѕР¶РµРЅРЅС‹С… РђСЂС‚С‘РјРѕРІ Рё Kirill-РѕРІ Р±РѕР»СЊС€Рµ РЅРµС‚. */
+/* ================= ПРОФИЛЬ =================
+   Рейтинг — реальный топ по заработанным звёздам из базы.
+   Захардкоженных Артёмов и Kirill-ов больше нет. */
 let profileTab = 'profile';
 function setProfileTab(t){ profileTab = t; hap('sel'); render(); }
 
@@ -743,23 +743,23 @@ function viewProfile(){
     body = '<div class="panel"><div class="rowuser">'
       + '<img class="avatar" src="' + esc(user.photo) + '" alt="" onerror="this.src=\'' + AVA + '\'">'
       + '<div style="flex:1"><div class="topname">' + esc(user.name) + '</div>'
-      + '<div class="rank">' + (state.rank ? 'Р’С‹ РЅР° #' + state.rank + ' РјРµСЃС‚Рµ' : 'РњРµСЃС‚Рѕ РїРѕСЏРІРёС‚СЃСЏ РїРѕСЃР»Рµ РїРµСЂРІРѕР№ РЅР°РіСЂР°РґС‹') + '</div></div>'
+      + '<div class="rank">' + (state.rank ? 'Вы на #' + state.rank + ' месте' : 'Место появится после первой награды') + '</div></div>'
       + '<div class="pill">' + TICKET + state.tickets + '</div></div></div>';
     body += state.inventory.length === 0
-      ? '<div class="empty">РќРµ РЅР°Р№РґРµРЅРѕ РЅРµСЂР°СЃРїСЂРµРґРµР»С‘РЅРЅС‹С…<br>РїРѕРґР°СЂРєРѕРІ</div>'
+      ? '<div class="empty">Не найдено нераспределённых<br>подарков</div>'
       : state.inventory.map(function(inv){
           const it = itemById(inv.id);
           return '<div class="wonrow">' + prizeBox(it, 'wonimg')
             + '<div style="flex:1"><div class="taskname">' + esc(it.name) + '</div>'
-            + '<div class="taskrew">' + it.price + ' Р·РІС‘Р·Рґ</div></div>'
-            + '<button class="taskbtn" onclick="sellItem(\'' + esc(inv.uid) + '\')">РџСЂРѕРґР°С‚СЊ</button></div>';
+            + '<div class="taskrew">' + it.price + ' звёзд</div></div>'
+            + '<button class="taskbtn" onclick="sellItem(\'' + esc(inv.uid) + '\')">Продать</button></div>';
         }).join('');
   }
   if (profileTab === 'history'){
     body = state.history.length === 0
-      ? '<div class="empty">РСЃС‚РѕСЂРёСЏ РїСѓСЃС‚Р°</div>'
+      ? '<div class="empty">История пуста</div>'
       : state.history.slice(0, 50).map(function(h){
-          return '<div class="task"><div class="taskico">рџ•</div>'
+          return '<div class="task"><div class="taskico">🕘</div>'
             + '<div style="flex:1"><div class="taskname">' + esc(h.text) + '</div>'
             + '<div class="muted">' + new Date(h.date).toLocaleString('ru-RU') + '</div></div>'
             + '<div class="pill">' + esc(h.value) + '</div></div>';
@@ -767,7 +767,7 @@ function viewProfile(){
   }
   if (profileTab === 'rating'){
     if (!topList.length){
-      body = '<div class="empty">' + (online ? 'Р РµР№С‚РёРЅРі РїСѓСЃС‚: РїРѕРєР° РЅРёРєС‚Рѕ РЅРёС‡РµРіРѕ РЅРµ Р·Р°СЂР°Р±РѕС‚Р°Р»' : 'Р РµР№С‚РёРЅРі Р¶РёРІС‘С‚ РЅР° СЃРµСЂРІРµСЂРµ.<br>РџРѕРґРєР»СЋС‡Рё Р±СЌРєРµРЅРґ, С‡С‚РѕР±С‹ РІРёРґРµС‚СЊ СЂРµР°Р»СЊРЅС‹С… РёРіСЂРѕРєРѕРІ') + '</div>';
+      body = '<div class="empty">' + (online ? 'Рейтинг пуст: пока никто ничего не заработал' : 'Рейтинг живёт на сервере.<br>Подключи бэкенд, чтобы видеть реальных игроков') + '</div>';
     } else {
       body = topList.map(function(r, i){
         return '<div class="task' + (r.id === user.id ? '" style="border-color:var(--blue)' : '') + '">'
@@ -778,16 +778,16 @@ function viewProfile(){
       if (!top.some(function(r){ return r.id === user.id; })){
         body += '<div class="task"><div class="taskico">#</div>'
           + '<div style="flex:1"><div class="taskname">' + esc(user.name) + '</div>'
-          + '<div class="muted">' + (state.rank ? 'Р’С‹ РЅР° #' + state.rank + ' РјРµСЃС‚Рµ' : 'Р’РЅРµ СЂРµР№С‚РёРЅРіР°') + '</div></div>'
+          + '<div class="muted">' + (state.rank ? 'Вы на #' + state.rank + ' месте' : 'Вне рейтинга') + '</div></div>'
           + '<div class="pill">' + STAR + state.earned + '</div></div>';
       }
     }
   }
   return topbar() + offlineNote()
     + '<div class="tabs">'
-    + '<button class="' + (profileTab === 'profile' ? 'on' : '') + '" onclick="setProfileTab(\'profile\')">РџСЂРѕС„РёР»СЊ</button>'
-    + '<button class="' + (profileTab === 'history' ? 'on' : '') + '" onclick="setProfileTab(\'history\')">РСЃС‚РѕСЂРёСЏ</button>'
-    + '<button class="' + (profileTab === 'rating' ? 'on' : '') + '" onclick="setProfileTab(\'rating\')">Р РµР№С‚РёРЅРі</button>'
+    + '<button class="' + (profileTab === 'profile' ? 'on' : '') + '" onclick="setProfileTab(\'profile\')">Профиль</button>'
+    + '<button class="' + (profileTab === 'history' ? 'on' : '') + '" onclick="setProfileTab(\'history\')">История</button>'
+    + '<button class="' + (profileTab === 'rating' ? 'on' : '') + '" onclick="setProfileTab(\'rating\')">Рейтинг</button>'
     + '</div>' + body;
 }
 
@@ -801,12 +801,12 @@ async function sellItem(uid){
   } else {
     state.inventory.splice(idx, 1);
     state.stars += it.price; state.earned += it.price;
-    pushLocal('sell', 'РџСЂРѕРґР°Р¶Р° ' + it.name, '+' + it.price);
+    pushLocal('sell', 'Продажа ' + it.name, '+' + it.price);
     persist();
   }
-  notify('success'); render(); toast('РџСЂРѕРґР°РЅРѕ Р·Р° ' + it.price);
+  notify('success'); render(); toast('Продано за ' + it.price);
 }
-/* ================= РљР•Р™РЎР«: РєР°СЂС‚РѕС‡РєР° Рё СЃРїРёРЅ ================= */
+/* ================= КЕЙСЫ: карточка и спин ================= */
 function poolPreview(c){
   const list = c.pool.map(itemById).slice().sort(function(a,b){ return b.rarity - a.rarity; });
   const total = list.reduce(function(s,i){ return s + i.rarity; }, 0);
@@ -827,13 +827,13 @@ function openCaseDetail(id){
     '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">'
     + '<div class="sheettitle">' + esc(c.name) + '</div>'
     + '<div class="roul" id="roulbox"><div class="marker"></div>'
-    + '<div class="rouldim">РќР°Р¶РјРё В«РћС‚РєСЂС‹С‚СЊВ», С‡С‚РѕР±С‹ РєСЂСѓС‚РёС‚СЊ</div></div>'
+    + '<div class="rouldim">Нажми «Открыть», чтобы крутить</div></div>'
     + '<div id="result"></div>'
-    + '<div class="poollabel">Р’РѕР·РјРѕР¶РЅС‹Рµ РїСЂРёР·С‹ Рё С€Р°РЅСЃС‹</div>'
+    + '<div class="poollabel">Возможные призы и шансы</div>'
     + poolPreview(c)
     + '<div class="row" style="margin-top:12px" id="casebtns">'
-    + '<button class="btn sec" onclick="closeModal()">Р—Р°РєСЂС‹С‚СЊ</button>'
-    + '<button class="btn" onclick="spinCase(\'' + c.id + '\')" ' + (state.stars < c.price ? 'disabled' : '') + '>РћС‚РєСЂС‹С‚СЊ Р·Р° ' + c.price + '</button>'
+    + '<button class="btn sec" onclick="closeModal()">Закрыть</button>'
+    + '<button class="btn" onclick="spinCase(\'' + c.id + '\')" ' + (state.stars < c.price ? 'disabled' : '') + '>Открыть за ' + c.price + '</button>'
     + '</div></div></div>';
   hap('sel');
 }
@@ -848,12 +848,12 @@ function localRoll(pool){
 
 let spinning = false;
 
-/* РџСЂРёР· РѕРїСЂРµРґРµР»СЏРµС‚ РЎР•Р Р’Р•Р  (РѕРґРЅРёРј Р·Р°РїСЂРѕСЃРѕРј, РґРѕ Р°РЅРёРјР°С†РёРё), РєР»РёРµРЅС‚ С‚РѕР»СЊРєРѕ
-   РєСЂР°СЃРёРІРѕ РґРѕРјР°С‚С‹РІР°РµС‚ Р»РµРЅС‚Сѓ РґРѕ РЅРµРіРѕ. РџРѕРґРєСЂСѓС‚РёС‚СЊ СЂРµР·СѓР»СЊС‚Р°С‚ РёР· Р±СЂР°СѓР·РµСЂР° РЅРµР»СЊР·СЏ. */
+/* Приз определяет СЕРВЕР (одним запросом, до анимации), клиент только
+   красиво доматывает ленту до него. Подкрутить результат из браузера нельзя. */
 async function spinCase(id){
   const c = caseById(id);
   if (!c || spinning) return;
-  if (state.stars < c.price){ toast('РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ Р·РІС‘Р·Рґ'); return; }
+  if (state.stars < c.price){ toast('Недостаточно звёзд'); return; }
   spinning = true;
   const btns = document.getElementById('casebtns');
   if (btns) btns.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
@@ -896,11 +896,11 @@ async function spinCase(id){
     if (res){
       res.innerHTML = '<div class="wonrow">' + prizeBox(won, 'wonimg')
         + '<div style="flex:1"><div class="taskname">' + esc(won.name) + '</div>'
-        + '<div class="taskrew">' + (won.stars ? 'Р·Р°С‡РёСЃР»РµРЅРѕ РЅР° Р±Р°Р»Р°РЅСЃ' : won.price + ' Р·РІС‘Р·Рґ') + '</div></div></div>';
+        + '<div class="taskrew">' + (won.stars ? 'зачислено на баланс' : won.price + ' звёзд') + '</div></div></div>';
     }
     if (btns){
-      btns.innerHTML = '<button class="btn sec" onclick="closeModal()">Р—Р°Р±СЂР°С‚СЊ</button>'
-        + '<button class="btn" onclick="spinCase(\'' + c.id + '\')" ' + (state.stars < c.price ? 'disabled' : '') + '>Р•С‰С‘ Р·Р° ' + c.price + '</button>';
+      btns.innerHTML = '<button class="btn sec" onclick="closeModal()">Забрать</button>'
+        + '<button class="btn" onclick="spinCase(\'' + c.id + '\')" ' + (state.stars < c.price ? 'disabled' : '') + '>Ещё за ' + c.price + '</button>';
     }
     paintBalance();
     refreshFeed();
@@ -918,14 +918,14 @@ function topUp(){
   if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
 }
 
-/* ================= РќРђР’РР“РђР¦РРЇ Р РЎРўРђР Рў ================= */
+/* ================= НАВИГАЦИЯ И СТАРТ ================= */
 const TABS = [
-  {id:'home', label:'Р“Р»Р°РІРЅР°СЏ', icon:'home'},
-  {id:'tasks', label:'Р—Р°РґР°РЅРёСЏ', icon:'tasks'},
-  {id:'crash', label:'РљСЂР°С€', icon:'crash'},
-  {id:'pvp', label:'РњРѕРЅРµС‚РєР°', icon:'pvp'},
-  {id:'modes', label:'Р РµР¶РёРјС‹', icon:'modes'},
-  {id:'profile', label:'РџСЂРѕС„РёР»СЊ', icon:'profile'}
+  {id:'home', label:'Главная', icon:'home'},
+  {id:'tasks', label:'Задания', icon:'tasks'},
+  {id:'crash', label:'Краш', icon:'crash'},
+  {id:'pvp', label:'Монетка', icon:'pvp'},
+  {id:'modes', label:'Режимы', icon:'modes'},
+  {id:'profile', label:'Профиль', icon:'profile'}
 ];
 
 function tabbar(){
@@ -936,8 +936,8 @@ function tabbar(){
 }
 
 function go(id){
-  if (mines.active && id !== 'modes'){ toast('РЎРЅР°С‡Р°Р»Р° Р·Р°Р±РµСЂРё РёР»Рё РґРѕРёРіСЂР°Р№ РјРёРЅС‹'); return; }
-  if (!online && localCrash.running){ toast('РЎРЅР°С‡Р°Р»Р° Р·Р°Р±РµСЂРё СЃС‚Р°РІРєСѓ'); return; }
+  if (mines.active && id !== 'modes'){ toast('Сначала забери или доиграй мины'); return; }
+  if (!online && localCrash.running){ toast('Сначала забери ставку'); return; }
   ui.tab = id; hap('sel'); saveUi(); render();
   window.scrollTo(0, 0);
 }
@@ -967,13 +967,13 @@ async function boot(){
   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user){
     const u = tg.initDataUnsafe.user;
     user.id = u.id;
-    user.name = [u.first_name, u.last_name].filter(Boolean).join(' ') || (u.username ? '@' + u.username : 'РРіСЂРѕРє');
+    user.name = [u.first_name, u.last_name].filter(Boolean).join(' ') || (u.username ? '@' + u.username : 'Игрок');
     if (u.photo_url) user.photo = u.photo_url;
   }
   state = loadLocal();
   render();
 
-  if (!API_BASE){ toast('Р‘СЌРєРµРЅРґ РЅРµ РїРѕРґРєР»СЋС‡С‘РЅ: РёРіСЂР°РµС€СЊ РІ РѕС„Р»Р°Р№РЅ-РґРµРјРѕ'); return; }
+  if (!API_BASE){ toast('Бэкенд не подключён: играешь в офлайн-демо'); return; }
   try {
     const d = await api('/api/sync');
     online = true;
@@ -991,7 +991,7 @@ async function boot(){
   } catch(e){
     online = false;
     render();
-    toast('РЎРµСЂРІРµСЂ РЅРµРґРѕСЃС‚СѓРїРµРЅ, РІРєР»СЋС‡С‘РЅ РѕС„Р»Р°Р№РЅ-СЂРµР¶РёРј');
+    toast('Сервер недоступен, включён офлайн-режим');
   }
 }
 
