@@ -1,16 +1,16 @@
-/* ================== Easy Gift — mini app ==================
-   Реальные данные приходят с бэкенда (server.py + SQLite):
-   имя и аватар игрока, баланс, инвентарь, история, рейтинг,
-   LIVE-лента и общий раунд Краша с реальными участниками.
+/* ================== Easy Gift - mini app ==================
+   Realnye dannye prihodjat s bekenda (server.py + SQLite):
+   imja i avatar igroka, balans, inventar, istorija, rejting,
+   LIVE-lenta i obschij raund Krasha s realnymi uchastnikami.
 
-   ВПИШИ адрес своего бэкенда:
-     const API_BASE = 'https://api.твой-домен.ру';
-   Пусто => офлайн-демо: только твои локальные данные. Никаких
-   выдуманных игроков и имён в лайв-ленте, рейтинге и Краше нет нигде.
+   VPISHI adres svoego bekenda:
+     const API_BASE = 'https://api.tvoj-domen.ru';
+   Pusto => oflajn-demo: tolko tvoi lokalnye dannye. Nikakih
+   vydumannyh igrokov i imjon v lajv-lente, rejtinge i Krashe net nigde.
 ========================================================== */
-const API_BASE = '';
-const CHANNEL_USERNAME = 'telegram';      // без @, тот же канал что в bot.py
-const BOT_USERNAME = 'EasyGiftBot';       // ЗАМЕНИ на @username своего бота
+const API_BASE = window.EASYGIFT_API_BASE || 'https://YOUR_API_DOMAIN';
+const CHANNEL_USERNAME = 'telegram';      // bez @, tot zhe kanal chto v bot.py
+const BOT_USERNAME = 'EasyGiftBot';       // ZAMENI na @username svoego bota
 
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
@@ -33,8 +33,8 @@ const ICONS = {
   profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
 };
 
-/* ---- Каталог. Источник правды — catalog.py на сервере, эта копия нужна
-   только для офлайн-режима. Кейсы vision_case и fresh_case удалены. ---- */
+/* ---- Katalog. Istochnik pravdy - catalog.py na servere, eta kopija nuzhna
+   tolko dlja oflajn-rezhima. Kejsy vision_case i fresh_case udaleny. ---- */
 const FALLBACK_ITEMS = [
   {id:'stars_5', name:'5 звёзд', price:5, rarity:90, stars:true},
   {id:'stars_10', name:'10 звёзд', price:10, rarity:70, stars:true},
@@ -77,7 +77,7 @@ let live = [];
 let topList = [];
 let srvOffset = 0;
 
-/* ---------------- утилиты ---------------- */
+/* ---------------- utility ---------------- */
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -102,8 +102,8 @@ function loadLocal(){
   try { return Object.assign({}, BLANK, JSON.parse(localStorage.getItem('easygift_local') || '{}')); }
   catch(e){ return Object.assign({}, BLANK); }
 }
-/* Локально храним состояние ТОЛЬКО в офлайне. Когда бэкенд подключён,
-   единственный источник правды — база на сервере (накрутить нельзя). */
+/* Lokalno hranim sostojanie TOLKO v oflajne. Kogda bekend podkljuchjon,
+   edinstvennyj istochnik pravdy - baza na servere (nakrutit nelzja). */
 function persist(){ if (!online){ try { localStorage.setItem('easygift_local', JSON.stringify(state)); } catch(e){} } }
 function pushLocal(type, text, value){
   state.history.unshift({type:type, text:text, value:value, date:Date.now()});
@@ -163,10 +163,10 @@ function toast(text){
   setTimeout(function(){ el.classList.remove('show'); setTimeout(function(){ root.innerHTML=''; }, 220); }, 1800);
 }
 
-/* ---------------- картинки ----------------
-   Любая картинка живёт внутри .imgbox — квадратная плитка. Кейсы
-   заполняют её целиком (.fill => object-fit:cover), призы вписываются
-   без обрезки. Размер исходника не важен: см. ASSETS.md.            */
+/* ---------------- kartinki ----------------
+   Ljubaja kartinka zhivjot vnutri .imgbox - kvadratnaja plitka. Kejsy
+   zapolnjajut ejo celikom (.fill => object-fit:cover), prizy vpisyvajutsja
+   bez obrezki. Razmer ishodnika ne vazhen: sm. ASSETS.md.            */
 function imgTag(src, alt){
   return '<img src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" onerror="phFail(this)">';
 }
@@ -194,7 +194,6 @@ function topbar(){
     + '<div class="topinfo"><div class="topname">' + esc(user.name) + '</div>'
     + '<div class="topsub" id="topsub">' + state.earned + ' звёзд заработано</div></div>'
     + '<div class="balance">' + STAR + '<span id="bal">' + state.stars + '</span></div>'
-    + '<button class="addbtn" onclick="topUp()">+</button>'
     + '</div>';
 }
 
@@ -204,9 +203,9 @@ function offlineNote(){
     + 'Подключи бэкенд (server.py) — и баланс, рейтинг, LIVE и Краш станут общими для всех игроков.</div>';
 }
 
-/* ================= ГЛАВНАЯ ================= */
-/* LIVE-лента: реальные последние дропы реальных игроков из базы.
-   Раньше здесь лежали статичные картинки live_1..live_8. */
+/* ================= GLAVNAJA ================= */
+/* LIVE-lenta: realnye poslednie dropy realnyh igrokov iz bazy.
+   Ranshe zdes lezhali statichnye kartinki live_1..live_8. */
 function livestrip(){
   let body;
   if (live.length){
@@ -250,10 +249,8 @@ function viewHome(){
     + '<div class="grid">' + sortedCases().map(caseCard).join('') + '</div>';
 }
 
-/* ================= ЗАДАНИЯ ================= */
+/* ================= ZADANIJA ================= */
 const TASKS = [
-  {id:'sub', ico:'📢', name:'Подписаться на канал', reward:5, kind:'server'},
-  {id:'invite', ico:'👥', name:'Пригласить друга', reward:13, kind:'server'},
   {id:'open3', ico:'🎁', name:'Открыть 3 кейса', reward:8, kind:'auto'},
   {id:'crash', ico:'🚀', name:'Сыграть в Краш', reward:5, kind:'auto'},
   {id:'daily', ico:'🗓', name:'Ежедневный вход', reward:3, kind:'daily'}
@@ -278,8 +275,6 @@ function viewTasks(){
     if (done){ label = 'Готово'; cls = 'done'; disabled = true; }
     else if (t.kind === 'auto'){ label = 'Авто'; cls = 'done'; disabled = true; }
     else if (t.kind === 'daily'){ label = 'Забрать'; onclick = 'claimDaily()'; }
-    else if (t.id === 'sub'){ label = 'Проверить'; onclick = 'checkSub()'; }
-    else { label = 'Пригласить'; onclick = 'inviteFriend()'; }
     s += '<div class="task"><div class="taskico">' + t.ico + '</div>'
       + '<div style="flex:1"><div class="taskname">' + esc(t.name) + '</div>'
       + '<div class="taskrew">+' + t.reward + ' звёзд</div>'
@@ -305,8 +300,8 @@ async function claimDaily(){
   notify('success'); render(); toast('Награда получена: +' + reward);
 }
 
-/* Подписку честно проверяет только сервер через Bot API (getChatMember).
-   Из браузера это невозможно — у клиента нет доступа к токену бота. */
+/* Podpisku chestno proverjaet tolko server cherez Bot API (getChatMember).
+   Iz brauzera eto nevozmozhno - u klienta net dostupa k tokenu bota. */
 async function checkSub(){
   if (state.tasks.sub) return;
   const link = 'https://t.me/' + CHANNEL_USERNAME;
@@ -327,8 +322,8 @@ async function checkSub(){
   } catch(e){ toast(errText(e)); }
 }
 
-/* Реферал считает бот: /start ref_<id> пишет связку в ту же базу,
-   награда приходит с сервера, а не начисляется по клику в клиенте. */
+/* Referal schitaet bot: /start ref_<id> pishet svjazku v tu zhe bazu,
+   nagrada prihodit s servera, a ne nachisljaetsja po kliku v kliente. */
 function inviteFriend(){
   const uid = user.id || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : '');
   const link = 'https://t.me/' + BOT_USERNAME + '?start=ref_' + uid;
@@ -342,10 +337,10 @@ function inviteFriend(){
   }
 }
 
-/* ================= КРАШ =================
-   С сервером: один общий раунд для всех, в списке — реальные игроки,
-   которые реально поставили. Точка краха генерируется на сервере.
-   Без сервера: одиночная игра, никаких выдуманных соперников. */
+/* ================= KRASH =================
+   S serverom: odin obschij raund dlja vseh, v spiske - realnye igroki,
+   kotorye realno postavili. Tochka kraha generiruetsja na servere.
+   Bez servera: odinochnaja igra, nikakih vydumannyh sopernikov. */
 let cr = {phase:'idle', round:0, mult:1, point:null, players:[], bet:10,
           startedAt:0, phaseEnds:0, growth:0.18, poll:null, raf:null, busy:false};
 let localCrash = {running:false, mult:1, point:1, timer:null};
@@ -416,7 +411,7 @@ function setBet(v){
   paintCrash();
 }
 
-/* Точечная перерисовка: полный render() убивал бы фокус в поле ставки */
+/* Tochechnaja pererisovka: polnyj render() ubival by fokus v pole stavki */
 function paintCrash(){
   if (ui.tab !== 'crash') return;
   const m = document.getElementById('crashmult');
@@ -453,7 +448,7 @@ async function pollCrash(){
   try { applyCrash(await api('/api/crash/state')); paintCrash(); } catch(e){}
 }
 
-/* Множитель между опросами считаем локально по той же формуле, что на сервере */
+/* Mnozhitel mezhdu oprosami schitaem lokalno po toj zhe formule, chto na servere */
 function crashTick(){
   if (!online || ui.tab !== 'crash'){ cr.raf = null; return; }
   if (cr.phase === 'running'){
@@ -494,6 +489,8 @@ async function crashBet(){
 
 async function crashCashout(){
   if (cr.busy) return;
+  const button = document.querySelector('#crashaction .btn.green');
+  if (button) { button.disabled = true; button.textContent = 'Забираю...'; }
   cr.busy = true;
   try {
     const d = await api('/api/crash/cashout');
@@ -503,7 +500,7 @@ async function crashCashout(){
   cr.busy = false; paintCrash();
 }
 
-/* --- офлайн-краш: без соперников, честный локальный рандом --- */
+/* --- oflajn-krash: bez sopernikov, chestnyj lokalnyj random --- */
 function localStart(){
   const bet = readBet('bet', cr.bet);
   if (bet > state.stars){ toast('Недостаточно звёзд'); return; }
@@ -537,12 +534,12 @@ function localCashout(){
 }
 
 
-/* ================= МОНЕТКА (PVP) =================
-   ГЛАВНОЕ ИСПРАВЛЕНИЕ: монета одна, у неё РОВНО две грани —
-   .coinface.heads (орёл) и .coinface.tails (решка, повёрнута на 180°).
-   Выбор стороны игроком больше НЕ подменяет обе грани: он только
-   подсвечивает кнопку. Результат раунда крутит монету и оставляет её
-   в положении heads (0°) или tails (180°). Сам результат решает сервер. */
+/* ================= MONETKA (PVP) =================
+   GLAVNOE ISPRAVLENIE: moneta odna, u nejo ROVNO dve grani -
+   .coinface.heads (orjol) i .coinface.tails (reshka, povjornuta na 180°).
+   Vybor storony igrokom bolshe NE podmenjaet obe grani: on tolko
+   podsvechivaet knopku. Rezultat raunda krutit monetu i ostavljaet ejo
+   v polozhenii heads (0°) ili tails (180°). Sam rezultat reshaet server. */
 let coin = {side:'heads', bet:10, spinning:false, result:null, turns:0, busy:false};
 
 function coinHtml(){
@@ -611,9 +608,9 @@ async function flip(){
   }, 2250);
 }
 
-/* ================= РЕЖИМЫ: мины + апгрейд =================
-   С сервером расположение бомб клиенту не отдаётся до конца партии,
-   поэтому подсмотреть их в DevTools нельзя. */
+/* ================= REZHIMY: miny + apgrejd =================
+   S serverom raspolozhenie bomb klientu ne otdajotsja do konca partii,
+   poetomu podsmotret ih v DevTools nelzja. */
 let mines = {active:false, bet:10, opened:[], bombs:[], mult:1, finished:false, busy:false};
 
 function viewModes(){
@@ -731,9 +728,9 @@ async function upgrade(){
   toast(success ? 'Апгрейд удался' : 'Апгрейд не удался');
 }
 
-/* ================= ПРОФИЛЬ =================
-   Рейтинг — реальный топ по заработанным звёздам из базы.
-   Захардкоженных Артёмов и Kirill-ов больше нет. */
+/* ================= PROFIL =================
+   Rejting - realnyj top po zarabotannym zvjozdam iz bazy.
+   Zahardkozhennyh Artjomov i Kirill-ov bolshe net. */
 let profileTab = 'profile';
 function setProfileTab(t){ profileTab = t; hap('sel'); render(); }
 
@@ -806,7 +803,7 @@ async function sellItem(uid){
   }
   notify('success'); render(); toast('Продано за ' + it.price);
 }
-/* ================= КЕЙСЫ: карточка и спин ================= */
+/* ================= KEJSY: kartochka i spin ================= */
 function poolPreview(c){
   const list = c.pool.map(itemById).slice().sort(function(a,b){ return b.rarity - a.rarity; });
   const total = list.reduce(function(s,i){ return s + i.rarity; }, 0);
@@ -848,8 +845,8 @@ function localRoll(pool){
 
 let spinning = false;
 
-/* Приз определяет СЕРВЕР (одним запросом, до анимации), клиент только
-   красиво доматывает ленту до него. Подкрутить результат из браузера нельзя. */
+/* Priz opredeljaet SERVER (odnim zaprosom, do animacii), klient tolko
+   krasivo domatyvaet lentu do nego. Podkrutit rezultat iz brauzera nelzja. */
 async function spinCase(id){
   const c = caseById(id);
   if (!c || spinning) return;
@@ -918,7 +915,7 @@ function topUp(){
   if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
 }
 
-/* ================= НАВИГАЦИЯ И СТАРТ ================= */
+/* ================= NAVIGACIJA I START ================= */
 const TABS = [
   {id:'home', label:'Главная', icon:'home'},
   {id:'tasks', label:'Задания', icon:'tasks'},
