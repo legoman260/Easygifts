@@ -48,7 +48,6 @@ const ITEMS = [
 // Пулы теперь собраны по ценовым уровням: минимальный возможный приз кейса
 // близок к его цене (а не в разы дороже), топ-приз даёт "азарт" на ступень выше.
 const CASES = [
-  {id:'ton_gram_capsule', name:'TON GRAM Capsule', price:16, badge:'Лимит', badgeType:'limit', progress:{cur:69469,max:75000}, isNew:false, pool:['stars_10','item_01','item_02','item_03','item_06','item_09']},
   {id:'rgb_capsule_case', name:'RGB Capsule Case', price:25, badge:'Новый', badgeType:'new', isNew:true, pool:['stars_20','item_01','item_02','item_04','item_05','item_08']},
   {id:'star_case', name:'Star Case', price:5, isNew:false, pool:['stars_5','stars_10','item_01']},
   {id:'lite_case', name:'Lite Case', price:10, isNew:false, pool:['stars_10','stars_20','item_01','item_02']},
@@ -284,6 +283,33 @@ function inviteFriend(){
 
 let crash = {running:false, mult:1, point:1, bet:10, timer:null, cashed:false};
 
+const BOT_NAMES = ['Артём','Ксюша','Данил','Милана','Рустам','Егор','Соня','Тимур','Аня','Влад','Настя','Игорь'];
+let crashPlayers = [];
+
+function genCrashPlayers(){
+  const n = 4 + Math.floor(Math.random()*3);
+  const used = [];
+  crashPlayers = [];
+  for (let i=0;i<n;i++){
+    let name;
+    do { name = BOT_NAMES[Math.floor(Math.random()*BOT_NAMES.length)]; } while (used.indexOf(name)>=0);
+    used.push(name);
+    // у части игроков цель выше точки краха — они не успеют забрать (проиграют)
+    const willBust = Math.random() < 0.35;
+    const target = willBust ? crash.point + Math.random()*1.5 : 1.1 + Math.random()*(Math.max(1.2,crash.point-1.05));
+    crashPlayers.push({name:name, bet:[5,10,25,50,75][Math.floor(Math.random()*5)], target:target, out:false, bust:false});
+  }
+}
+
+function renderCrashPlayers(){
+  return crashPlayers.map(function(p){
+    let status = '<span class="muted">в игре</span>';
+    if (p.out) status = '<span style="color:var(--green);font-weight:700">×'+p.target.toFixed(2)+'</span>';
+    if (p.bust) status = '<span style="color:var(--red);font-weight:700">крах</span>';
+    return '<div class="crashplayer"><span>'+p.name+'</span><span class="muted">'+p.bet+'★</span>'+status+'</div>';
+  }).join('');
+}
+
 function viewCrash(){
   return topbar()
     + '<div class="crashbox"><div class="mult'+(crash.running?' run':'')+'" id="mult">'+crash.mult.toFixed(2)+'x</div></div>'
@@ -292,7 +318,9 @@ function viewCrash(){
     + (crash.running
         ? '<button class="btn green" onclick="cashout()">Забрать '+(crash.bet*crash.mult).toFixed(0)+'</button>'
         : '<button class="btn" onclick="startCrash()">Сделать ставку</button>')
-    + '<div class="muted" style="text-align:center;margin-top:12px">Множитель растёт, забирай до краха</div>';
+    + '<div class="muted" style="text-align:center;margin-top:12px">Множитель растёт, забирай до краха</div>'
+    + '<div class="h2" style="margin-top:16px">Игроки в раунде</div>'
+    + '<div id="crashplayers">'+renderCrashPlayers()+'</div>';
 }
 
 function setBet(v){ crash.bet = v; hap('sel'); render(); }
@@ -306,6 +334,7 @@ function startCrash(){
   save();
   crash.running = true; crash.cashed = false; crash.mult = 1;
   crash.point = Math.max(1.01, Math.pow(Math.random(), -0.55));
+  genCrashPlayers();
   render();
   crash.timer = setInterval(function(){
     crash.mult = crash.mult * 1.012 + 0.002;
@@ -314,6 +343,14 @@ function startCrash(){
     if (el) el.textContent = crash.mult.toFixed(2)+'x';
     const btn = document.querySelector('.btn.green');
     if (btn) btn.textContent = 'Забрать '+(crash.bet*crash.mult).toFixed(0);
+    let changed = false;
+    crashPlayers.forEach(function(p){
+      if (!p.out && !p.bust && crash.mult >= p.target){ p.out = true; changed = true; }
+    });
+    if (changed){
+      const pl = document.getElementById('crashplayers');
+      if (pl) pl.innerHTML = renderCrashPlayers();
+    }
     if (Math.random() < 0.06) hap('light');
   }, 90);
 }
@@ -337,16 +374,27 @@ function bust(){
   save(); notify('error'); render();
   const el = document.getElementById('mult');
   if (el){ el.className = 'mult bust'; el.textContent = crash.point.toFixed(2)+'x'; }
+  crashPlayers.forEach(function(p){ if (!p.out) p.bust = true; });
+  const pl = document.getElementById('crashplayers');
+  if (pl) pl.innerHTML = renderCrashPlayers();
   toast('Крах на '+crash.point.toFixed(2)+'x');
   grantTask('crash');
 }
 
-let pvp = {side:'heads', bet:10, spinning:false};
+let pvp = {side:'heads', bet:10, spinning:false, result:null};
+
+// Орёл и решка — визуально разные грани, а не один и тот же символ,
+// который просто подставлялся под выбор игрока.
+function coinFace(side){
+  if (side === 'heads') return '<span class="coinico">🦅</span><span class="coinlabel">ОРЁЛ</span>';
+  return '<span class="coinico">Ⅰ</span><span class="coinlabel">РЕШКА</span>';
+}
 
 function viewPvp(){
+  const shown = pvp.spinning ? pvp.side : (pvp.result || pvp.side);
   return topbar()
     + '<div class="h2">PVP монетка</div>'
-    + '<div class="coin'+(pvp.spinning?' spin':'')+'" id="coin">'+(pvp.side==='heads'?'★':'✦')+'</div>'
+    + '<div class="coin '+shown+(pvp.spinning?' spin':'')+'" id="coin">'+coinFace(shown)+'</div>'
     + '<div class="row" style="margin-bottom:12px">'
     + '<button class="btn '+(pvp.side==='heads'?'':'sec')+'" onclick="pickSide(\'heads\')">Орёл</button>'
     + '<button class="btn '+(pvp.side==='tails'?'':'sec')+'" onclick="pickSide(\'tails\')">Решка</button></div>'
@@ -354,16 +402,18 @@ function viewPvp(){
     + '<button class="btn" onclick="flip()" '+(pvp.spinning?'disabled':'')+'>Играть против бота</button>';
 }
 
-function pickSide(s){ pvp.side = s; hap('sel'); render(); }
+function pickSide(s){ pvp.side = s; pvp.result = null; hap('sel'); render(); }
 
 function flip(){
   const input = document.getElementById('pvpbet');
   const bet = Math.max(1, parseInt(input && input.value ? input.value : pvp.bet, 10) || 1);
   if (bet > state.stars){ toast('Недостаточно звёзд'); return; }
-  pvp.bet = bet; state.stars -= bet; pvp.spinning = true; save(); render();
+  pvp.bet = bet; state.stars -= bet; pvp.spinning = true; pvp.result = null; save(); render();
   setTimeout(function(){
     const res = Math.random() < 0.5 ? 'heads' : 'tails';
-    pvp.spinning = false;
+    pvp.spinning = false; pvp.result = res;
+    const coin = document.getElementById('coin');
+    if (coin){ coin.className = 'coin '+res; coin.innerHTML = coinFace(res); }
     if (res === pvp.side){
       const win = bet*2;
       state.stars += win; state.earned += bet;
@@ -390,7 +440,7 @@ function viewModes(){
   return topbar()
     + '<div class="h2">Режимы</div>'
     + '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="taskname">Мины</div><div class="muted">3 бомбы на поле 5x5</div></div><div class="pill">x'+mines.mult.toFixed(2)+'</div></div></div>'
-    + '<div class="mines">'+cells+'</div>'
+    + '<div class="minesgrid-wrap"><div class="mines">'+cells+'</div></div>'
     + '<div class="stake">'+STAR+'<input id="minebet" type="number" min="1" value="'+mines.bet+'"></div>'
     + (mines.active
         ? '<button class="btn green" onclick="minesCash()">Забрать '+Math.floor(mines.bet*mines.mult)+'</button>'
