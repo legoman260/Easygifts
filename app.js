@@ -36,6 +36,14 @@ const ICONS = {
 /* ---- Katalog. Istochnik pravdy - catalog.py na servere, eta kopija nuzhna
    tolko dlja oflajn-rezhima. Kejsy vision_case i fresh_case udaleny. ---- */
 const FALLBACK_ITEMS = [
+    {"id":"gift_heart","name":"Heart Locket","price":20,"rarity":42},
+    {"id":"gift_bear","name":"Toy Bear","price":25,"rarity":38},
+    {"id":"gift_cake","name":"Homemade Cake","price":45,"rarity":30},
+    {"id":"gift_rose","name":"Eternal Rose","price":60,"rarity":25},
+    {"id":"nft_durovs_cap","name":"Durov's Cap","price":120,"rarity":18},
+    {"id":"nft_precious_peaches","name":"Precious Peaches","price":220,"rarity":12},
+    {"id":"nft_ion_gem","name":"Ion Gem","price":420,"rarity":8},
+    {"id":"nft_plush_pepe","name":"Plush Pepe","price":900,"rarity":3}
   {id:'stars_5', name:'5 звёзд', price:5, rarity:90, stars:true},
   {id:'stars_10', name:'10 звёзд', price:10, rarity:70, stars:true},
   {id:'stars_20', name:'20 звёзд', price:20, rarity:55, stars:true},
